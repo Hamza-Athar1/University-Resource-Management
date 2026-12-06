@@ -80,3 +80,57 @@ class ResourceFactoryRegistry:
             raise ValidationError(f"Unsupported resource type: {resource_type}")
         return creator
 ```
+
+---
+
+## 2. State *(Behavioral)*
+
+- **Name & Category:** State — **Behavioral** design pattern.
+- **Problem It Solves:** A university booking moves through strict lifecycle rules (`Pending → Approved / Rejected / Cancelled`; `Approved → Cancelled`), while `Rejected` and `Cancelled` are terminal states. Scattering `if booking.status == ...` conditionals across service methods is error-prone, and storing both a mutable `status` field and a separate `state` object risks them drifting out of sync.
+- **Why It Suits This Project:** `Booking.state` (`BookingState`) is the **single source of truth**, and `Booking.status` is a read-only `@property` returning `self.state.status`. Each state class permits only valid transitions and raises `InvalidStateTransitionError` (mapped to **HTTP `409 Conflict`**) on illegal calls, while `BookingRepository` restores hydrated bookings via `state_from_status(...)`.
+- **Where & How It Is Implemented:**
+  - `backend/app/domain/booking_state.py` — `BookingState` base class, concrete states (`PendingState`, `ApprovedState`, `RejectedState`, `CancelledState`), and `state_from_status()`.
+  - `backend/app/domain/booking.py` — `Booking.state` field, `@property status`, and delegating `approve()`, `reject()`, `cancel()` methods.
+  - `backend/app/infrastructure/booking_repository.py` — `_row_to_booking()` rebuilds `state` using `state_from_status(BookingStatus(row["status"]))`.
+- **Implementation Code (`backend/app/domain/booking_state.py`):**
+
+```python
+class BookingState(ABC):
+    """Base state: rejects every transition unless a subclass explicitly allows it."""
+
+    status: BookingStatus
+
+    def approve(self, booking: Booking) -> None:
+        raise InvalidStateTransitionError(f"Cannot approve a {self.status.value} booking.")
+
+    def reject(self, booking: Booking, reason: str | None) -> None:
+        raise InvalidStateTransitionError(f"Cannot reject a {self.status.value} booking.")
+
+    def cancel(self, booking: Booking) -> None:
+        raise InvalidStateTransitionError(f"Cannot cancel a {self.status.value} booking.")
+
+
+class PendingState(BookingState):
+    """Initial state: can transition to Approved, Rejected, or Cancelled."""
+
+    status = BookingStatus.PENDING
+
+    def approve(self, booking: Booking) -> None:
+        booking.state = ApprovedState()
+
+    def reject(self, booking: Booking, reason: str | None) -> None:
+        booking.rejection_reason = reason.strip() if reason else None
+        booking.state = RejectedState()
+
+    def cancel(self, booking: Booking) -> None:
+        booking.state = CancelledState()
+
+
+class ApprovedState(BookingState):
+    """Approved reservation: may still be Cancelled, cannot be approved or rejected again."""
+
+    status = BookingStatus.APPROVED
+
+    def cancel(self, booking: Booking) -> None:
+        booking.state = CancelledState()
+```

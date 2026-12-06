@@ -63,7 +63,6 @@ def test_plain_domain_dataclasses_store_fields() -> None:
         start_time=time(9, 0),
         end_time=time(10, 0),
         purpose="SDA Lab Practice",
-        status=BookingStatus.PENDING,
         rejection_reason=None,
         created_at=now,
     )

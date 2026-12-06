@@ -86,7 +86,6 @@ def test_booking_repository_crud_and_approved_conflict_rules() -> None:
             start_time=time(9, 0),
             end_time=time(10, 0),
             purpose="Study Group",
-            status=BookingStatus.PENDING,
             created_at=datetime.now(),
         )
     )

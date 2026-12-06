@@ -221,12 +221,12 @@
 - Create: `backend/app/domain/booking_state.py`, `backend/tests/test_booking_state.py`
 - Modify: `backend/app/domain/booking.py`, `backend/app/infrastructure/booking_repository.py` (rebuild via `state_from_status`), `docs/DESIGN_PATTERNS.md`
 
-- [ ] **Step 1:** Write failing tests in `test_booking_state.py` using `date.today() + timedelta(...)` covering valid transitions, illegal transitions (Review Focus #3), `booking.status` reflecting `booking.state.status`, back-to-back touching slots allowed (Review Focus #1), and `08:00–18:00` / past-date validation (Review Focus #4).
-- [ ] **Step 2:** Run `pytest backend/tests/test_booking_state.py -v` and confirm FAIL.
-- [ ] **Step 3:** Implement `booking_state.py` (`PendingState`, `ApprovedState`, `RejectedState`, `CancelledState`, `state_from_status`), update `booking.py` so `state: BookingState = field(default_factory=PendingState)` is the single source of truth with `@property def status(self) -> BookingStatus` (plus `validate_time_slot()`, `overlaps_with()`, `approve()`, `reject()`, `cancel()`), and update `booking_repository.py` to rebuild hydrated `Booking` rows using `state=state_from_status(BookingStatus(row["status"]))`.
-- [ ] **Step 4:** Run `pytest backend/tests/test_booking_state.py -v` and confirm PASS; commit.
-- [ ] **Step 5 (15 min):** Write the **State** section of `docs/DESIGN_PATTERNS.md`.
-- [ ] **Step 6 (Explain this piece — 10 min):** Explain why keeping `state` as the single source of truth and `status` as a `@property` prevents state/status drift.
+- [x] **Step 1:** Write failing tests in `test_booking_state.py` using `date.today() + timedelta(...)` covering valid transitions, illegal transitions (Review Focus #3), `booking.status` reflecting `booking.state.status`, back-to-back touching slots allowed (Review Focus #1), and `08:00–18:00` / past-date validation (Review Focus #4).
+- [x] **Step 2:** Run `pytest backend/tests/test_booking_state.py -v` and confirm FAIL.
+- [x] **Step 3:** Implement `booking_state.py` (`PendingState`, `ApprovedState`, `RejectedState`, `CancelledState`, `state_from_status`), update `booking.py` so `state: BookingState = field(default_factory=PendingState)` is the single source of truth with `@property def status(self) -> BookingStatus` (plus `validate_time_slot()`, `overlaps_with()`, `approve()`, `reject()`, `cancel()`), and update `booking_repository.py` to rebuild hydrated `Booking` rows using `state=state_from_status(BookingStatus(row["status"]))`.
+- [x] **Step 4:** Run `pytest backend/tests/test_booking_state.py -v` and confirm PASS; commit.
+- [x] **Step 5 (15 min):** Write the **State** section of `docs/DESIGN_PATTERNS.md`.
+- [x] **Step 6 (Explain this piece — 10 min):** Explain why keeping `state` as the single source of truth and `status` as a `@property` prevents state/status drift.
 
 ### Task 4.2b: Sync `class_diagram.puml` With Real Domain Code *(Day 4 — Est. 0.5h / 30 min)*
 **Files:**

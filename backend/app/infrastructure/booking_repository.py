@@ -4,6 +4,7 @@ import sqlite3
 from datetime import date, datetime, time
 
 from app.domain.booking import Booking
+from app.domain.booking_state import state_from_status
 from app.domain.enums import BookingStatus
 from app.infrastructure.database import DatabaseConnection
 
@@ -126,7 +127,7 @@ class BookingRepository:
             start_time=time.fromisoformat(row["start_time"]),
             end_time=time.fromisoformat(row["end_time"]),
             purpose=row["purpose"],
-            status=BookingStatus(row["status"]),
+            state=state_from_status(BookingStatus(row["status"])),
             rejection_reason=row["rejection_reason"],
             created_at=datetime.fromisoformat(row["created_at"]),
         )
