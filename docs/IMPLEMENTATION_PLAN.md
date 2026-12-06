@@ -125,14 +125,14 @@
 **Files:**
 - Create: `docs/uml/use_case.puml`, `docs/uml/class_diagram.puml`, `docs/uml/rendered/*.png`
 
-- [ ] **Step 1:** Create `docs/uml/use_case.puml` with actors `Student` and `Admin / Lab-in-Charge`, and `UC-1..UC-6` (`Select Demo Role`, `Browse Resources`, `Request Booking`, `Cancel Booking`, `Review & Approve/Reject Booking`, `View Notifications`) with `<<include>> Check Slot Conflict`.
-- [ ] **Step 2:** Create `docs/uml/class_diagram.puml` organized into packages matching our layers:
+- [x] **Step 1:** Create `docs/uml/use_case.puml` with actors `Student` and `Admin / Lab-in-Charge`, and `UC-1..UC-6` (`Select Demo Role`, `Browse Resources`, `Request Booking`, `Cancel Booking`, `Review & Approve/Reject Booking`, `View Notifications`) with `<<include>> Check Slot Conflict`.
+- [x] **Step 2:** Create `docs/uml/class_diagram.puml` organized into packages matching our layers:
   - `domain` (shared stdlib-only): `User`, `Resource` + `Classroom`/`Laboratory`/`Projector`, `ResourceCreator` + 3 creators + `ResourceFactoryRegistry`, `Booking` (`state: BookingState` + derived `status` property), `BookingState` + 4 states, `Notification`, `BookingEvent`, `BookingObserver`, `BookingEventSubject`
   - `application`: `BookingFacade` (no `BookingService` and no dependency on `ResourceFactoryRegistry`), `DatabaseNotificationObserver` (implements `BookingObserver`, depends on `NotificationRepository`)
   - `infrastructure`: `UserRepository`, `ResourceRepository` (uses `ResourceFactoryRegistry` to reconstruct rows), `BookingRepository` (rebuilds `Booking` via `state_from_status`), `NotificationRepository`, `DatabaseConnection`
   - Composition root (`main.py` / `create_app`): uses `ResourceFactoryRegistry` + `ResourceRepository` to seed demo resources—showing **Factory Method** is the sole resource creation path
-- [ ] **Step 3:** Render and export both diagrams to `docs/uml/rendered/` (debug any PlantUML syntax issues); commit.
-- [ ] **Step 4 (Explain this piece — 10 min):** Trace every arrow in `class_diagram.puml` and explain why `main.py` (`create_app`) and `ResourceRepository` use `ResourceFactoryRegistry` while `BookingFacade` does not.
+- [x] **Step 3:** Render and export both diagrams to `docs/uml/rendered/` (debug any PlantUML syntax issues); commit.
+- [x] **Step 4 (Explain this piece — 10 min):** Trace every arrow in `class_diagram.puml` and explain why `main.py` (`create_app`) and `ResourceRepository` use `ResourceFactoryRegistry` while `BookingFacade` does not.
 
 ### Task 2.2: Sequence Diagram *(Day 2 AM — Est. 1.25h)* + Conditional Extras *(+1.5h ONLY if 5 UML required)*
 **Files:**

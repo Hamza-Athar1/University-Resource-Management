@@ -1,0 +1,40 @@
+@startuml use_case
+title University Resource Booking System - Use Case Diagram
+
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+actor "Student" as Student
+actor "Admin /\nLab-in-Charge" as Admin
+
+rectangle "University Resource Booking System (URBS)" {
+  usecase "UC-1: Select Demo Role" as UC1
+  usecase "UC-2: Browse & Filter Resources\n(Classroom, Lab, Projector)" as UC2
+  usecase "UC-3: Request Booking" as UC3
+  usecase "UC-4: Cancel Booking" as UC4
+  usecase "UC-5: Review & Approve /\nReject Pending Bookings" as UC5
+  usecase "UC-6: View Notifications" as UC6
+  usecase "Check Slot Conflict\n(No Approved Overlap)" as Conflict
+  usecase "Notify Booking Owner" as Notify
+}
+
+Student --> UC1
+Student --> UC2
+Student --> UC3
+Student --> UC4 : own bookings only
+Student --> UC6
+
+Admin --> UC1
+Admin --> UC2
+Admin --> UC3
+Admin --> UC4 : any booking
+Admin --> UC5
+Admin --> UC6
+
+UC3 ..> Conflict : <<include>>
+UC5 ..> Conflict : <<include>>
+UC5 ..> Notify : <<include>>
+UC4 ..> Notify : <<extend>>\n[cancelled by Admin]
+
+@enduml

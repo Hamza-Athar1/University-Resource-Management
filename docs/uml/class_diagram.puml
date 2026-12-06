@@ -1,0 +1,226 @@
+@startuml class_diagram
+title University Resource Booking System - Class Diagram (Solo MVP)
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "domain (shared stdlib-only)" {
+  enum UserRole {
+    STUDENT
+    ADMIN
+  }
+
+  enum ResourceType {
+    CLASSROOM
+    LABORATORY
+    PROJECTOR
+  }
+
+  enum BookingStatus {
+    PENDING
+    APPROVED
+    REJECTED
+    CANCELLED
+  }
+
+  class User {
+    +id: int | None
+    +name: str
+    +email: str
+    +role: UserRole
+  }
+
+  abstract class Resource {
+    +id: int | None
+    +name: str
+    +resource_type: ResourceType
+    +location: str
+    +capacity: int
+    +metadata: str
+  }
+
+  class Classroom
+  class Laboratory
+  class Projector
+
+  Resource <|-- Classroom
+  Resource <|-- Laboratory
+  Resource <|-- Projector
+
+  abstract class ResourceCreator <<Factory Method>> {
+    +{abstract} create_resource(id, name, location, capacity, metadata): Resource
+  }
+
+  class ClassroomCreator
+  class LaboratoryCreator
+  class ProjectorCreator
+
+  class ResourceFactoryRegistry {
+    +{static} get_creator(resource_type: ResourceType): ResourceCreator
+  }
+
+  ResourceCreator <|-- ClassroomCreator
+  ResourceCreator <|-- LaboratoryCreator
+  ResourceCreator <|-- ProjectorCreator
+  ResourceFactoryRegistry ..> ResourceCreator : returns
+  ClassroomCreator ..> Classroom : creates
+  LaboratoryCreator ..> Laboratory : creates
+  ProjectorCreator ..> Projector : creates
+
+  class Booking {
+    +id: int | None
+    +user_id: int
+    +resource_id: int
+    +booking_date: date
+    +start_time: time
+    +end_time: time
+    +purpose: str
+    +state: BookingState
+    +rejection_reason: str | None
+    +created_at: datetime
+    +status: BookingStatus <<property>>
+    +validate_time_slot(): None
+    +overlaps_with(start: time, end: time): bool
+    +approve(): None
+    +reject(reason: str | None): None
+    +cancel(): None
+  }
+
+  abstract class BookingState <<State>> {
+    +status: BookingStatus
+    +approve(booking: Booking): None
+    +reject(booking: Booking, reason: str | None): None
+    +cancel(booking: Booking): None
+  }
+
+  class PendingState
+  class ApprovedState
+  class RejectedState
+  class CancelledState
+
+  BookingState <|-- PendingState
+  BookingState <|-- ApprovedState
+  BookingState <|-- RejectedState
+  BookingState <|-- CancelledState
+  Booking "1" *-- "1" BookingState : state
+
+  class Notification {
+    +id: int | None
+    +user_id: int
+    +booking_id: int
+    +message: str
+    +created_at: datetime
+  }
+
+  class BookingEvent {
+    +booking_id: int
+    +target_user_id: int
+    +status: BookingStatus
+    +message: str
+  }
+
+  interface BookingObserver <<Observer>> {
+    +{abstract} update(event: BookingEvent): None
+  }
+
+  class BookingEventSubject <<Observer>> {
+    -_observers: list[BookingObserver]
+    +attach(observer: BookingObserver): None
+    +detach(observer: BookingObserver): None
+    +notify(event: BookingEvent): None
+  }
+
+  BookingEventSubject "1" o-- "0..*" BookingObserver
+  BookingEventSubject ..> BookingEvent : broadcasts
+
+  User "1" -- "0..*" Booking
+  Resource "1" -- "0..*" Booking
+  User "1" -- "0..*" Notification
+}
+
+package "application" {
+  class BookingFacade <<Facade>> {
+    -_users: UserRepository
+    -_resources: ResourceRepository
+    -_bookings: BookingRepository
+    -_notifications: NotificationRepository
+    -_subject: BookingEventSubject
+    +get_user(user_id: int): User
+    +list_users(): list[User]
+    +list_resources(resource_type): list[Resource]
+    +create_booking(user_id, resource_id, booking_date, start_time, end_time, purpose): Booking
+    +list_user_bookings(user_id: int): list[Booking]
+    +list_pending_bookings(admin_user_id: int): list[Booking]
+    +approve_booking(booking_id: int, admin_user_id: int): Booking
+    +reject_booking(booking_id: int, admin_user_id: int, reason): Booking
+    +cancel_booking(booking_id: int, actor_user_id: int): Booking
+    +list_notifications(user_id: int): list[Notification]
+  }
+
+  class DatabaseNotificationObserver <<Observer>> {
+    -_repo: NotificationRepository
+    +update(event: BookingEvent): None
+  }
+
+  BookingObserver <|.. DatabaseNotificationObserver
+  BookingFacade --> BookingEventSubject : notifies
+}
+
+package "infrastructure" {
+  class DatabaseConnection {
+    +db_path: str
+    +connect(): Connection
+    +init_schema(): None
+    +seed_demo_users(): None
+  }
+
+  class UserRepository {
+    +get_by_id(user_id: int): User | None
+    +list_all(): list[User]
+  }
+
+  class ResourceRepository {
+    +create(resource: Resource): Resource
+    +get_by_id(resource_id: int): Resource | None
+    +list_all(resource_type): list[Resource]
+  }
+
+  class BookingRepository {
+    +create(booking: Booking): Booking
+    +get_by_id(booking_id: int): Booking | None
+    +list_all(status): list[Booking]
+    +list_by_user(user_id: int): list[Booking]
+    +find_approved_conflicts(resource_id, booking_date, start_time, end_time, exclude_id): list[Booking]
+    +update_status(booking_id, status, rejection_reason): None
+  }
+
+  class NotificationRepository {
+    +create(user_id: int, booking_id: int, message: str): Notification
+    +list_by_user(user_id: int): list[Notification]
+  }
+
+  UserRepository --> DatabaseConnection
+  ResourceRepository --> DatabaseConnection
+  BookingRepository --> DatabaseConnection
+  NotificationRepository --> DatabaseConnection
+  ResourceRepository ..> ResourceFactoryRegistry : reconstructs rows
+  BookingRepository ..> BookingState : rebuilds via state_from_status
+}
+
+class "main.py (create_app)" as CompositionRoot <<Composition Root>> {
+  +create_app(db_path: str): FastAPI
+}
+
+CompositionRoot ..> ResourceFactoryRegistry : seeds demo resources
+CompositionRoot ..> ResourceRepository : persists seeded resources
+CompositionRoot ..> BookingFacade : wires
+CompositionRoot ..> DatabaseNotificationObserver : attaches
+
+BookingFacade --> UserRepository
+BookingFacade --> ResourceRepository
+BookingFacade --> BookingRepository
+BookingFacade --> NotificationRepository
+DatabaseNotificationObserver --> NotificationRepository
+
+@enduml
