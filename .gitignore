@@ -1,0 +1,12 @@
+# Python virtual environment and bytecode
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local SQLite database
+backend/urms.db
+*.db
+
+# Superpowers scratch workspace
+.superpowers/

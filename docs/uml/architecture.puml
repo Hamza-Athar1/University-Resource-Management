@@ -1,0 +1,71 @@
+@startuml architecture
+title University Resource Booking System - Layered Architecture (Solo MVP)
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+
+package "Client Tier (Browser)" {
+  [HTML Pages + Classless CSS\n(Jinja2 Rendered Forms\n+ Optional HTMX)] as Browser
+}
+
+package "Backend (Python / FastAPI - Layered Architecture)" {
+
+  [Composition Root\nmain.py (create_app)] as Main
+
+  package "1. Presentation Layer\n(backend/app/presentation/)" as Presentation {
+    [FastAPI Routers\nauth_routes, resource_routes,\nbooking_routes, notification_routes] as Routers
+    [Jinja2 Templates\n(presentation/templates/)] as Templates
+  }
+
+  package "2. Application Layer\n(backend/app/application/)" as Application {
+    [BookingFacade\n(Facade Pattern)\nbooking_facade.py] as Facade
+    [DatabaseNotificationObserver\n(Observer Concrete Subscriber)\nnotification_observer.py] as NotifObs
+  }
+
+  package "3. Infrastructure Layer\n(backend/app/infrastructure/)" as Infrastructure {
+    [SQLite Repositories\nUserRepository, ResourceRepository,\nBookingRepository, NotificationRepository] as Repos
+    [DatabaseConnection\n(sqlite3 check_same_thread=False\n+ Schema + User Seed)\ndatabase.py] as DBConn
+  }
+
+  package "Shared Domain Model\n(backend/app/domain/ — stdlib only)" as Domain {
+    [Entities & Rules\nUser, Resource, Booking,\nEnums, DomainExceptions] as Entities
+    [ResourceCreator\n(Factory Method Pattern)\nresource_factory.py] as Factory
+    [BookingState\n(State Pattern)\nPending / Approved /\nRejected / Cancelled] as State
+    [BookingEventSubject & BookingObserver\n(Observer Abstractions)\nobserver.py] as Observer
+  }
+
+  note bottom of Domain
+    Shared model package (not a 4th bottom layer):
+    imported by all three layers;
+    imports none of them.
+  end note
+}
+
+database "SQLite Database\n(urms.db)" as SQLite
+
+Browser --> Routers : HTTP Form POST / GET\n(Cookie / X-User-Id)
+Routers ..> Templates : renders HTML views
+Routers --> Facade : calls use-case methods
+
+Main ..> Routers : mounts & injects Facade
+Main ..> Facade : constructs
+Main ..> NotifObs : attaches to Subject
+Main ..> Repos : constructs
+Main ..> Factory : seeds demo resources via\nResourceFactoryRegistry
+
+Facade --> Repos : loads & saves aggregates
+Facade --> Entities : delegates rules
+Facade --> State : triggers transitions
+Facade --> Observer : publishes BookingEvent
+
+NotifObs ..|> Observer : implements BookingObserver
+NotifObs --> Repos : persists Notification via\nNotificationRepository
+
+Routers ..> Entities : maps DomainError & Enums
+Repos --> Entities : maps SQL rows <-> Domain objects
+Repos --> Factory : reconstructs Resource subclasses
+Repos --> DBConn : executes parameterized SQL
+DBConn --> SQLite : reads / writes
+
+@enduml
