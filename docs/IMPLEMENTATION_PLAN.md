@@ -167,10 +167,10 @@
 **Files:**
 - Create: `backend/app/domain/enums.py`, `backend/app/domain/exceptions.py`, `backend/app/domain/user.py`, `backend/app/domain/resource.py`, `backend/app/domain/booking.py`, `backend/app/domain/observer.py` (`Notification` & `BookingEvent` dataclasses only)
 
-- [ ] **Step 1:** Create `enums.py` (`UserRole`, `ResourceType`, `BookingStatus`) and `exceptions.py` (`DomainError`, `ValidationError`, `NotFoundError`, `UnauthorizedActionError`, `BookingConflictError`, `InvalidStateTransitionError`).
-- [ ] **Step 2:** Create plain `@dataclass` models (fields only; behavior added in Phase 4): `User`, `Resource`, `Booking`, `Notification`, `BookingEvent`.
-- [ ] **Step 3 (Verification):** Run `python -c "from app.domain.user import User; from app.domain.resource import Resource; from app.domain.booking import Booking; from app.domain.observer import Notification; print('OK')"` from `backend/`; commit.
-- [ ] **Step 4 (Explain this piece — 10 min):** Explain why creating plain dataclasses before repositories avoids circular imports.
+- [x] **Step 1:** Create `enums.py` (`UserRole`, `ResourceType`, `BookingStatus`) and `exceptions.py` (`DomainError`, `ValidationError`, `NotFoundError`, `UnauthorizedActionError`, `BookingConflictError`, `InvalidStateTransitionError`).
+- [x] **Step 2:** Create plain `@dataclass` models (fields only; behavior added in Phase 4): `User`, `Resource`, `Booking`, `Notification`, `BookingEvent`.
+- [x] **Step 3 (Verification):** Run `python -c "from app.domain.user import User; from app.domain.resource import Resource; from app.domain.booking import Booking; from app.domain.observer import Notification; print('OK')"` from `backend/`; commit.
+- [x] **Step 4 (Explain this piece — 10 min):** Explain why creating plain dataclasses before repositories avoids circular imports.
 
 ### Task 3.2: SQLite Database Connection, Schema & User Seeding *(Day 3 AM — Est. 1.0h)*
 **Files:**
