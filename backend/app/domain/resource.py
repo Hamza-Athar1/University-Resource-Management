@@ -1,4 +1,4 @@
-"""Resource base data model (concrete subclasses added in Task 4.1)."""
+"""Resource base class and concrete subclasses (Classroom, Laboratory, Projector)."""
 
 from dataclasses import dataclass
 
@@ -15,3 +15,18 @@ class Resource:
     location: str
     capacity: int
     metadata: str
+
+
+@dataclass
+class Classroom(Resource):
+    """Lecture or seminar classroom (capacity = seat count)."""
+
+
+@dataclass
+class Laboratory(Resource):
+    """University computer or science laboratory (capacity = workstation count)."""
+
+
+@dataclass
+class Projector(Resource):
+    """Portable AV projector unit (capacity = unit count, typically 1)."""

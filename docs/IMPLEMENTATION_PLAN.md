@@ -209,12 +209,12 @@
 - Modify: `backend/app/domain/resource.py`, `backend/app/infrastructure/resource_repository.py` (hydrate rows via `ResourceFactoryRegistry`)
 - Create: `backend/app/domain/resource_factory.py`, `backend/tests/test_resource_factory.py`, `docs/DESIGN_PATTERNS.md`
 
-- [ ] **Step 1:** Write failing unit tests in `test_resource_factory.py` verifying `ClassroomCreator`, `LaboratoryCreator`, `ProjectorCreator` return the right subclass and reject invalid capacity (`<= 0`).
-- [ ] **Step 2:** Run `pytest backend/tests/test_resource_factory.py -v` and confirm FAIL.
-- [ ] **Step 3:** Add `Classroom`, `Laboratory`, `Projector` in `resource.py`, implement `ResourceCreator` subclasses and `ResourceFactoryRegistry` in `resource_factory.py`, and wire `resource_repository.py` row reconstruction through `ResourceFactoryRegistry` (with `main.py` seeding demo resources via `ResourceFactoryRegistry` in Task 4.5).
-- [ ] **Step 4:** Run `pytest backend/tests/test_resource_factory.py -v` and confirm PASS; debug if needed and commit.
-- [ ] **Step 5 (15 min):** Write the **Factory Method** section of `docs/DESIGN_PATTERNS.md` (name, category, problem, why it fits, exact files/classes, pasted real code).
-- [ ] **Step 6 (Explain this piece — 10 min):** Explain how `ResourceFactoryRegistry` guarantees neither `BookingFacade` nor `database.py` constructs `Classroom`/`Laboratory`/`Projector` directly.
+- [x] **Step 1:** Write failing unit tests in `test_resource_factory.py` verifying `ClassroomCreator`, `LaboratoryCreator`, `ProjectorCreator` return the right subclass and reject invalid capacity (`<= 0`).
+- [x] **Step 2:** Run `pytest backend/tests/test_resource_factory.py -v` and confirm FAIL.
+- [x] **Step 3:** Add `Classroom`, `Laboratory`, `Projector` in `resource.py`, implement `ResourceCreator` subclasses and `ResourceFactoryRegistry` in `resource_factory.py`, and wire `resource_repository.py` row reconstruction through `ResourceFactoryRegistry` (with `main.py` seeding demo resources via `ResourceFactoryRegistry` in Task 4.5).
+- [x] **Step 4:** Run `pytest backend/tests/test_resource_factory.py -v` and confirm PASS; debug if needed and commit.
+- [x] **Step 5 (15 min):** Write the **Factory Method** section of `docs/DESIGN_PATTERNS.md` (name, category, problem, why it fits, exact files/classes, pasted real code).
+- [x] **Step 6 (Explain this piece — 10 min):** Explain how `ResourceFactoryRegistry` guarantees neither `BookingFacade` nor `database.py` constructs `Classroom`/`Laboratory`/`Projector` directly.
 
 ### Task 4.2: Booking Behavior & State Pattern *(Day 4 AM — Est. 2.0h)*
 **Files:**

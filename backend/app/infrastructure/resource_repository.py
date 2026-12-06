@@ -4,11 +4,12 @@ import sqlite3
 
 from app.domain.enums import ResourceType
 from app.domain.resource import Resource
+from app.domain.resource_factory import ResourceFactoryRegistry
 from app.infrastructure.database import DatabaseConnection
 
 
 class ResourceRepository:
-    """Persists and queries Resource rows (reconstructed via Factory Method in Task 4.1)."""
+    """Persists and queries Resource rows, hydrating subclasses via ResourceFactoryRegistry."""
 
     def __init__(self, db: DatabaseConnection) -> None:
         self._db = db
@@ -63,10 +64,11 @@ class ResourceRepository:
 
     @staticmethod
     def _row_to_resource(row: sqlite3.Row) -> Resource:
-        return Resource(
+        resource_type = ResourceType(row["resource_type"])
+        creator = ResourceFactoryRegistry.get_creator(resource_type)
+        return creator.create_resource(
             id=row["id"],
             name=row["name"],
-            resource_type=ResourceType(row["resource_type"]),
             location=row["location"],
             capacity=row["capacity"],
             metadata=row["metadata"],
