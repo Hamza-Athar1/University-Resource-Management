@@ -139,14 +139,14 @@
 - Create: `docs/uml/sequence_diagram.puml`, `docs/uml/rendered/sequence_diagram.png`, `docs/uml/rendered/architecture.png`
 - Conditional Create (only if instructor confirmed 5 required): `docs/uml/activity_diagram.puml`, `docs/uml/state_machine.puml`
 
-- [ ] **Step 1:** Create `docs/uml/sequence_diagram.puml` showing:
+- [x] **Step 1:** Create `docs/uml/sequence_diagram.puml` showing:
   - (a) App startup resource seeding in `main.py` (`create_app → ResourceFactoryRegistry.get_creator → ResourceCreator.create_resource → ResourceRepository.create`)
   - (b) `create_booking` (`Browser → BookingRouter → BookingFacade → BookingRepository.find_approved_conflicts → BookingRepository.create`)
   - (c) `approve_booking` (`Browser → BookingRouter → BookingFacade → BookingRepository.find_approved_conflicts → Booking.approve → BookingRepository.update_status → BookingEventSubject.notify → DatabaseNotificationObserver → NotificationRepository.create`)
-- [ ] **Step 2:** Review `docs/uml/architecture.puml` against `class_diagram.puml` and export PNGs to `docs/uml/rendered/`.
+- [x] **Step 2:** Review `docs/uml/architecture.puml` against `class_diagram.puml` and export PNGs to `docs/uml/rendered/`.
 - [ ] **Step 3 *(Conditional — Skip unless instructor confirmed 5 required)*:** Create and export `activity_diagram.puml` and `state_machine.puml`.
-- [ ] **Step 4 (Verification & Commit):** Confirm all PNGs render cleanly; commit.
-- [ ] **Step 5 (Explain this piece — 10 min):** Narrate the sequence flow from browser click to SQLite write and observer notification.
+- [x] **Step 4 (Verification & Commit):** Confirm all PNGs render cleanly; commit.
+- [x] **Step 5 (Explain this piece — 10 min):** Narrate the sequence flow from browser click to SQLite write and observer notification.
 
 ### Task 2.3: Start `docs/REPORT.md` From Requirements & UML *(Day 2 Evening — Est. 0.75h / ~45 min)*
 **Files:**

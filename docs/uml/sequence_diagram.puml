@@ -1,0 +1,63 @@
+@startuml sequence_diagram
+title University Resource Booking System - Sequence Diagram (Seeding, Request & Approval)
+
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+
+actor "Browser\n(Student / Admin)" as Browser
+participant "main.py\n(create_app)" as Main
+participant "booking_routes\n(Presentation)" as Router
+participant "BookingFacade\n(Application)" as Facade
+participant "ResourceFactoryRegistry\n& ResourceCreator\n(Domain)" as Factory
+participant "Booking &\nBookingState\n(Domain)" as Booking
+participant "BookingEventSubject\n(Domain)" as Subject
+participant "DatabaseNotificationObserver\n(Application)" as Observer
+participant "Repositories\n(Infrastructure)" as Repos
+
+== 1. Startup Resource Seeding (Factory Method) ==
+Main -> Factory : get_creator(resource_type)
+Factory --> Main : ResourceCreator
+Main -> Factory : create_resource(name, location, capacity, metadata)
+Factory --> Main : Resource (Classroom / Laboratory / Projector)
+Main -> Repos : ResourceRepository.create(resource)
+Repos --> Main : persisted Resource
+
+== 2. Student Submits Booking Request (FR-3) ==
+Browser -> Router : POST /bookings (date, start, end, purpose)
+Router -> Facade : create_booking(user_id, resource_id, ...)
+Facade -> Booking : validate_time_slot() [08:00-18:00, not past]
+Facade -> Repos : BookingRepository.find_approved_conflicts(...)
+alt Approved overlap exists
+  Repos --> Facade : conflicting approved bookings
+  Facade --> Router : raise BookingConflictError
+  Router --> Browser : HTTP 409 + re-render resources.html with error banner
+else Slot has no approved conflict
+  Repos --> Facade : []
+  Facade -> Repos : BookingRepository.create(booking [PendingState])
+  Repos --> Facade : saved Booking
+  Facade --> Router : Booking
+  Router --> Browser : HTTP 303 Redirect -> /bookings
+end
+
+== 3. Admin Approves Pending Booking (FR-4, FR-5, FR-6) ==
+Browser -> Router : POST /bookings/{id}/approve
+Router -> Facade : approve_booking(booking_id, admin_user_id)
+Facade -> Repos : UserRepository.get_by_id(admin_user_id) [verify ADMIN]
+Facade -> Repos : BookingRepository.get_by_id(booking_id) [state_from_status]
+Facade -> Repos : BookingRepository.find_approved_conflicts(...) [recheck]
+alt Competing booking already approved
+  Repos --> Facade : conflicting approved bookings
+  Facade --> Router : raise BookingConflictError
+  Router --> Browser : HTTP 409 + re-render admin_queue.html with error banner
+else No conflict
+  Repos --> Facade : []
+  Facade -> Booking : approve() [PendingState -> ApprovedState]
+  Facade -> Repos : BookingRepository.update_status(id, APPROVED, None)
+  Facade -> Subject : notify(BookingEvent(target=booking.user_id, ...))
+  Subject -> Observer : update(event)
+  Observer -> Repos : NotificationRepository.create(owner_id, booking_id, msg)
+  Facade --> Router : approved Booking
+  Router --> Browser : HTTP 303 Redirect -> /admin
+end
+
+@enduml
