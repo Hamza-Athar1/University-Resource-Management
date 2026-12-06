@@ -14,7 +14,7 @@
   - `backend/app/domain/resource.py` — `Resource` base class and concrete subclasses `Classroom`, `Laboratory`, `Projector`.
   - `backend/app/domain/resource_factory.py` — abstract `ResourceCreator` (`create_resource`), concrete creators (`ClassroomCreator`, `LaboratoryCreator`, `ProjectorCreator`), and `ResourceFactoryRegistry.get_creator(resource_type)`.
   - `backend/app/infrastructure/resource_repository.py` — `_row_to_resource()` reconstructs SQLite rows through `ResourceFactoryRegistry`.
-  - `backend/app/main.py` *(wired in Task 4.5)* — `create_app(db_path)` seeds the 3 demo resources through `ResourceFactoryRegistry`.
+  - `backend/app/main.py` — `create_app(db_path)` seeds the 3 demo resources through `ResourceFactoryRegistry`.
 - **Implementation Code (`backend/app/domain/resource_factory.py`):**
 
 ```python

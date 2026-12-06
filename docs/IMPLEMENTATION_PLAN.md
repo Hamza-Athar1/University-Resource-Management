@@ -329,12 +329,12 @@
 **Files:**
 - Verify (fix only if drift found): `docs/uml/*.puml`, `docs/ARCHITECTURE.md`, `backend/app/**`
 
-- [ ] **Layering `grep` Checks (run from `backend/app/`):**
+- [x] **Layering `grep` Checks (run from `backend/app/`):**
   - `Select-String -Path presentation/*.py -Pattern "infrastructure|sqlite3"` → **0 matches**
   - `Select-String -Path application/*.py -Pattern "presentation|fastapi|jinja2"` → **0 matches**
   - `Select-String -Path infrastructure/*.py -Pattern "presentation|application|fastapi|jinja2"` → **0 matches**
   - `Select-String -Path domain/*.py -Pattern "presentation|application|infrastructure|fastapi|jinja2|sqlite3"` → **0 matches**
-- [ ] **Consistency Check:** Verify `class_diagram.puml` (synced in Task 4.2b), `sequence_diagram.puml`, `architecture.puml`, `DESIGN_PATTERNS.md`, and `REQUIREMENTS.md` match the real code 1-to-1 (including `DatabaseNotificationObserver` in `application/`, `BookingFacade` with no `BookingService`, and `ResourceFactoryRegistry` as sole resource creator).
+- [x] **Consistency Check:** Verify `class_diagram.puml` (synced in Task 4.2b), `sequence_diagram.puml`, `architecture.puml`, `DESIGN_PATTERNS.md`, and `REQUIREMENTS.md` match the real code 1-to-1 (including `DatabaseNotificationObserver` in `application/`, `BookingFacade` with no `BookingService`, and `ResourceFactoryRegistry` as sole resource creator).
 
 ### Task 6.2: Live Demo Rehearsal *(Day 6 — Est. 0.5h)*
 - [ ] **Step 1:** Start `uvicorn app.main:app --reload` from `backend/` and execute every step of `docs/DEMO_SCRIPT.md` end-to-end in the browser without errors.

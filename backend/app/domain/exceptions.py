@@ -1,8 +1,8 @@
-"""Domain exception hierarchy translated into HTTP status codes by Presentation."""
+"""Domain exception hierarchy translated into HTTP status codes by outer layers."""
 
 
 class DomainError(Exception):
-    """Base class for all business-rule errors raised inside domain or application."""
+    """Base class for all business-rule errors raised during booking operations."""
 
 
 class ValidationError(DomainError):

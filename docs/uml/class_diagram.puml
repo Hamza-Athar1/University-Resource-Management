@@ -119,6 +119,7 @@ package "domain (shared stdlib-only)" {
     +target_user_id: int
     +status: BookingStatus
     +message: str
+    +actor_user_id: int | None
   }
 
   interface BookingObserver <<Observer>> {
