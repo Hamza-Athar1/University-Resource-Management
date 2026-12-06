@@ -6,11 +6,11 @@ from app.domain.enums import UserRole
 
 
 class DatabaseConnection:
-    """Manages one SQLite connection configured for FastAPI worker threads."""
+    """Manages one SQLite connection configured for multi-threaded web workers."""
 
     def __init__(self, db_path: str = "urms.db") -> None:
         self.db_path = db_path
-        # check_same_thread=False lets FastAPI's sync route threadpool share this connection.
+        # check_same_thread=False lets sync web worker threads share this connection safely.
         self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.execute("PRAGMA foreign_keys = ON")

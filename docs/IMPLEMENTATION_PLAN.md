@@ -191,9 +191,9 @@
 **Interfaces:**
 - Produces: `UserRepository`, `ResourceRepository`, `BookingRepository` (`find_approved_conflicts`, etc.), `NotificationRepository`
 
-- [ ] **Step 1:** Implement all 4 repositories using parameterized `?` SQL queries (and debug any row-mapping edge cases).
-- [ ] **Step 2 (Verification):** Confirm zero `fastapi`/`application`/`presentation` imports inside `infrastructure/`; commit.
-- [ ] **Step 3 (Explain this piece — 10 min):** Explain the SQL overlap formula `status = 'APPROVED' AND booking_date = ? AND start_time < ? AND end_time > ?` and why `10:00 < 10:00` is false for back-to-back slots.
+- [x] **Step 1:** Implement all 4 repositories using parameterized `?` SQL queries (and debug any row-mapping edge cases).
+- [x] **Step 2 (Verification):** Confirm zero `fastapi`/`application`/`presentation` imports inside `infrastructure/`; commit.
+- [x] **Step 3 (Explain this piece — 10 min):** Explain the SQL overlap formula `status = 'APPROVED' AND booking_date = ? AND start_time < ? AND end_time > ?` and why `10:00 < 10:00` is false for back-to-back slots.
 
 ---
 
