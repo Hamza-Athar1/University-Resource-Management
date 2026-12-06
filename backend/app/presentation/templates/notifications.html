@@ -1,4 +1,30 @@
 {% extends "base.html" %}
+{% block title %}Notifications — URBS{% endblock %}
+
 {% block content %}
-  {% for n in notifications %}<p>{{ n.message }}</p>{% endfor %}
+  <h2>Notifications ({{ current_user.name }})</h2>
+  <p><small>Generated automatically by the Observer pattern when an Admin approves, rejects, or cancels your booking.</small></p>
+
+  {% if notifications %}
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Booking</th>
+        <th>Message</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for n in notifications %}
+      <tr>
+        <td><small>{{ n.created_at.strftime("%Y-%m-%d %H:%M") if n.created_at else "" }}</small></td>
+        <td>#{{ n.booking_id }}</td>
+        <td>{{ n.message }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No notifications yet.</p>
+  {% endif %}
 {% endblock %}

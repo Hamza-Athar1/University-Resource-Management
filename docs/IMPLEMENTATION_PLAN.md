@@ -307,10 +307,10 @@
 **Files:**
 - Create: `backend/app/presentation/templates/admin_queue.html`, `backend/app/presentation/templates/notifications.html`
 
-- [ ] **Step 1:** Build `admin_queue.html` (`Approve` and `Reject` forms with optional reason + `409` conflict banner) and `notifications.html` (plain chronological list—no mark-as-read or unread badge).
+- [x] **Step 1:** Build `admin_queue.html` (`Approve` and `Reject` forms with optional reason + `409` conflict banner) and `notifications.html` (plain chronological list—no mark-as-read or unread badge).
 - [ ] **Step 2 *(Optional Polish — Skip if behind)*:** Add HTMX `hx-post`/`hx-swap` on cancel/approve forms only if ahead of schedule.
-- [ ] **Step 3:** Smoke-test all views locally with `uvicorn app.main:app --reload` and commit.
-- [ ] **Step 4 (Explain this piece — 10 min):** Trace Admin approval in the browser through `BookingFacade` to `notifications.html`.
+- [x] **Step 3:** Smoke-test all views locally with `uvicorn app.main:create_app --factory --reload` and commit.
+- [x] **Step 4 (Explain this piece — 10 min):** Trace Admin approval in the browser through `BookingFacade` to `notifications.html`.
 
 ### Task 5.4: Author `docs/DEMO_SCRIPT.md` *(Day 5 Evening — Est. 0.5h)*
 **Files:**

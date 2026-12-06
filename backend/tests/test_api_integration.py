@@ -260,3 +260,39 @@ def test_resources_and_my_bookings_templates_render_forms_and_cancel_controls(
     assert "badge-REJECTED" in after_reject.text
     assert "Equipment check" in after_reject.text
     assert 'action="/bookings/1/cancel"' not in after_reject.text
+
+
+def test_admin_queue_and_notifications_templates_render_controls_and_plain_list(
+    tmp_path: Path,
+) -> None:
+    client = _make_client(tmp_path)
+    tomorrow = (date.today() + timedelta(days=1)).isoformat()
+
+    client.post(
+        "/bookings",
+        headers={"X-User-Id": "1"},
+        data={
+            "resource_id": "2",
+            "booking_date": tomorrow,
+            "start_time": "14:00",
+            "end_time": "15:00",
+            "purpose": "Project Demo",
+        },
+        follow_redirects=False,
+    )
+
+    admin_page = client.get("/admin", headers={"X-User-Id": "3"}, follow_redirects=False)
+    assert admin_page.status_code == 200
+    assert "Sara Khan" in admin_page.text
+    assert "CS Lab 1" in admin_page.text
+    assert 'action="/bookings/1/approve"' in admin_page.text
+    assert 'action="/bookings/1/reject"' in admin_page.text
+    assert 'name="reason"' in admin_page.text
+
+    # Approve and inspect plain chronological Notifications page (no mark-as-read / unread badge).
+    client.post("/bookings/1/approve", headers={"X-User-Id": "3"}, follow_redirects=False)
+    notif_page = client.get("/notifications", headers={"X-User-Id": "1"}, follow_redirects=False)
+    assert notif_page.status_code == 200
+    assert "Notifications" in notif_page.text
+    assert "Booking #1 was approved" in notif_page.text
+    assert "mark as read" not in notif_page.text.lower()
