@@ -179,10 +179,10 @@
 **Interfaces:**
 - Produces: `DatabaseConnection(db_path: str)` using `sqlite3.connect(self.db_path, check_same_thread=False)`, `init_schema()`, `seed_demo_users()` *(demo resources are seeded from `main.py` composition root via `ResourceFactoryRegistry`)*
 
-- [ ] **Step 1:** Implement `connect()` with `check_same_thread=False` and `sqlite3.Row`, plus `init_schema()` creating `users`, `resources`, `bookings`, and `notifications` tables.
-- [ ] **Step 2:** Implement idempotent `seed_demo_users()` inserting **3 demo users**: `student1@bahria.edu.pk` (`Sara Khan`, `STUDENT`), `student2@bahria.edu.pk` (`Ali Raza`, `STUDENT`), and `admin1@bahria.edu.pk` (`Lab-in-Charge Bilal`, `ADMIN`).
-- [ ] **Step 3 (Verification):** Run `python -c "from app.infrastructure.database import DatabaseConnection; db=DatabaseConnection(':memory:'); db.init_schema(); db.seed_demo_users(); print('DB OK')"` from `backend/`; commit.
-- [ ] **Step 4 (Explain this piece — 10 min):** Explain why `check_same_thread=False` is required under FastAPI and why demo resources are seeded in `main.py` via `ResourceFactoryRegistry` instead of raw SQL in `database.py`.
+- [x] **Step 1:** Implement `connect()` with `check_same_thread=False` and `sqlite3.Row`, plus `init_schema()` creating `users`, `resources`, `bookings`, and `notifications` tables.
+- [x] **Step 2:** Implement idempotent `seed_demo_users()` inserting **3 demo users**: `student1@bahria.edu.pk` (`Sara Khan`, `STUDENT`), `student2@bahria.edu.pk` (`Ali Raza`, `STUDENT`), and `admin1@bahria.edu.pk` (`Lab-in-Charge Bilal`, `ADMIN`).
+- [x] **Step 3 (Verification):** Run `python -c "from app.infrastructure.database import DatabaseConnection; db=DatabaseConnection(':memory:'); db.init_schema(); db.seed_demo_users(); print('DB OK')"` from `backend/`; commit.
+- [x] **Step 4 (Explain this piece — 10 min):** Explain why `check_same_thread=False` is required under FastAPI and why demo resources are seeded in `main.py` via `ResourceFactoryRegistry` instead of raw SQL in `database.py`.
 
 ### Task 3.3: 4 SQLite Repositories *(Day 3 — Est. 1.75h)*
 **Files:**
