@@ -191,3 +191,22 @@ def test_student_cancel_other_student_booking_returns_403(tmp_path: Path) -> Non
     )
     assert resp.status_code == 403
     assert "only the booking owner or an admin" in resp.text.lower()
+
+
+def test_base_layout_renders_nav_role_switcher_and_admin_link(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+
+    student_resp = client.get("/", headers={"X-User-Id": "1"}, follow_redirects=False)
+    assert student_resp.status_code == 200
+    assert "pico.min.css" in student_resp.text
+    assert 'action="/login"' in student_resp.text
+    assert "Sara Khan" in student_resp.text
+    assert "Ali Raza" in student_resp.text
+    assert "Lab-in-Charge Bilal" in student_resp.text
+    assert 'href="/bookings"' in student_resp.text
+    assert 'href="/notifications"' in student_resp.text
+    assert 'href="/admin"' not in student_resp.text
+
+    admin_resp = client.get("/", headers={"X-User-Id": "3"}, follow_redirects=False)
+    assert admin_resp.status_code == 200
+    assert 'href="/admin"' in admin_resp.text

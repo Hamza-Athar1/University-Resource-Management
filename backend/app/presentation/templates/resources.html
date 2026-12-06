@@ -1,7 +1,4 @@
-<!doctype html>
-<html>
-<body>
-  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+{% extends "base.html" %}
+{% block content %}
   {% for r in resources %}<p>{{ r.name }} ({{ r.resource_type.value }})</p>{% endfor %}
-</body>
-</html>
+{% endblock %}

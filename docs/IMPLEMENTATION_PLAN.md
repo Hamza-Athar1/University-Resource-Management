@@ -293,8 +293,8 @@
 **Files:**
 - Create: `backend/app/presentation/templates/base.html` (Pico.css CDN or `static/style.css`, nav links, `student1` / `student2` / `admin1` switcher form, error banner)
 
-- [ ] **Step 1:** Create `base.html` with role switcher `<form method="post" action="/login">`, navigation links, and `{% if error %}` alert banner.
-- [ ] **Step 2 (Explain this piece — 10 min):** Explain how `base.html` inheritance keeps every page consistent.
+- [x] **Step 1:** Create `base.html` with role switcher `<form method="post" action="/login">`, navigation links, and `{% if error %}` alert banner.
+- [x] **Step 2 (Explain this piece — 10 min):** Explain how `base.html` inheritance keeps every page consistent.
 
 ### Task 5.2: Resource Catalog, Booking Form & My Bookings *(Est. 1.5h)*
 **Files:**
