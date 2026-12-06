@@ -344,8 +344,8 @@
 - Modify: `docs/REPORT.md` (already started in Task 2.3; `DESIGN_PATTERNS.md` already written in Phase 4)
 - Create: `docs/REPORT.pdf` and/or `docs/REPORT.docx`
 
-- [ ] **Step 1:** Assemble remaining sections into `docs/REPORT.md`: Architecture + Justification (`ARCHITECTURE.md`), Design Patterns (`DESIGN_PATTERNS.md`), Prototype & Testing Summary, and **References** as the **final page** (citing FastAPI, Uvicorn, Jinja2, `python-multipart`, SQLite/Python, Pico.css, pytest/httpx, PlantUML, and AI disclosure if applicable).
-- [ ] **Step 2:** Export `docs/REPORT.md` to **`docs/REPORT.pdf`** / **`docs/REPORT.docx`** using the route verified in Task 0.3, and visually confirm all embedded UML PNGs render cleanly and **References** is last.
+- [x] **Step 1:** Assemble remaining sections into `docs/REPORT.md`: Architecture + Justification (`ARCHITECTURE.md`), Design Patterns (`DESIGN_PATTERNS.md`), Prototype & Testing Summary, and **References** as the **final page** (citing FastAPI, Uvicorn, Jinja2, `python-multipart`, SQLite/Python, Pico.css, pytest/httpx, PlantUML, and AI disclosure if applicable).
+- [x] **Step 2:** Export `docs/REPORT.md` to **`docs/REPORT.pdf`** / **`docs/REPORT.docx`** using the route verified in Task 0.3, and visually confirm all embedded UML PNGs render cleanly and **References** is last.
 
 ### Task 7.2: Final Test Run *(Day 6 Night — Est. 0.25h)*
 - [ ] **Step 1:** Run `pytest backend/tests -v` after all final document/report edits and confirm 100% pass with zero skipped tests. Package final submission archive (keeping **12 Dec** solely as emergency buffer).
