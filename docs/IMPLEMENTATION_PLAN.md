@@ -107,11 +107,11 @@
 **Files:**
 - Create: `docs/REQUIREMENTS.md`
 
-- [ ] **Step 1:** Write System Overview, Objectives, and Stakeholders/User Roles (`Student`, `Admin / Lab-in-Charge`).
-- [ ] **Step 2:** Write `FR-1` through `FR-7` matching `docs/ARCHITECTURE.md` §10 (including `FR-7` role & ownership enforcement), and add an explicit **Out of Scope** section: *Real authentication (passwords, hashing, sessions, JWT), Faculty priority ranking, resource creation/toggling UI, unread notification badges, and email/SMS alerts are out of scope for the solo MVP; simulated roles use 3 seeded demo accounts (`student1`, `student2`, `admin1`) via cookie/`X-User-Id`.*
-- [ ] **Step 3:** Write non-timing Non-Functional Requirements (`NFR-1` Usability ≤ 3 clicks, `NFR-2` Zero overlapping `APPROVED` bookings, `NFR-3` Strict layering verified by `grep`, `NFR-4` Parameterized `?` SQL + server-side `403` role checks).
-- [ ] **Step 4 (Verification):** Cross-check `FR-1..FR-7` against `docs/ARCHITECTURE.md` §10; commit `docs/REQUIREMENTS.md`.
-- [ ] **Step 5 (Explain this piece — 10 min):** Explain each `FR` and why real authentication and timing benchmarks are excluded.
+- [x] **Step 1:** Write System Overview, Objectives, and Stakeholders/User Roles (`Student`, `Admin / Lab-in-Charge`).
+- [x] **Step 2:** Write `FR-1` through `FR-7` matching `docs/ARCHITECTURE.md` §10 (including `FR-7` role & ownership enforcement), and add an explicit **Out of Scope** section: *Real authentication (passwords, hashing, sessions, JWT), Faculty priority ranking, resource creation/toggling UI, unread notification badges, and email/SMS alerts are out of scope for the solo MVP; simulated roles use 3 seeded demo accounts (`student1`, `student2`, `admin1`) via cookie/`X-User-Id`.*
+- [x] **Step 3:** Write non-timing Non-Functional Requirements (`NFR-1` Usability ≤ 3 clicks, `NFR-2` Zero overlapping `APPROVED` bookings, `NFR-3` Strict layering verified by `grep`, `NFR-4` Parameterized `?` SQL + server-side `403` role checks).
+- [x] **Step 4 (Verification):** Cross-check `FR-1..FR-7` against `docs/ARCHITECTURE.md` §10; commit `docs/REQUIREMENTS.md`.
+- [x] **Step 5 (Explain this piece — 10 min):** Explain each `FR` and why real authentication and timing benchmarks are excluded.
 
 ---
 
