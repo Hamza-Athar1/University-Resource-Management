@@ -1,4 +1,74 @@
 {% extends "base.html" %}
+{% block title %}Resources — URBS{% endblock %}
+
 {% block content %}
-  {% for r in resources %}<p>{{ r.name }} ({{ r.resource_type.value }})</p>{% endfor %}
+  <h2>University Resources</h2>
+
+  <!-- 3-type filter bar -->
+  <p>
+    Filter:
+    <a href="/" role="button" {% if selected_type %}class="secondary outline"{% endif %}>All</a>
+    <a href="/?resource_type=CLASSROOM" role="button" {% if selected_type != "CLASSROOM" %}class="secondary outline"{% endif %}>Classroom</a>
+    <a href="/?resource_type=LABORATORY" role="button" {% if selected_type != "LABORATORY" %}class="secondary outline"{% endif %}>Laboratory</a>
+    <a href="/?resource_type=PROJECTOR" role="button" {% if selected_type != "PROJECTOR" %}class="secondary outline"{% endif %}>Projector</a>
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Location</th>
+        <th>Capacity</th>
+        <th>Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in resources %}
+      <tr>
+        <td><strong>{{ r.name }}</strong></td>
+        <td>{{ r.resource_type.value }}</td>
+        <td>{{ r.location }}</td>
+        <td>{{ r.capacity }}</td>
+        <td>{{ r.metadata }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <article>
+    <h3>Request a Booking</h3>
+    <p><small>Campus hours: 08:00–18:00. Back-to-back touching slots are allowed.</small></p>
+    <form method="post" action="/bookings">
+      <div class="grid">
+        <label>
+          Resource
+          <select name="resource_id" required>
+            {% for r in resources %}
+            <option value="{{ r.id }}">{{ r.name }} ({{ r.resource_type.value }})</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Date
+          <input type="date" name="booking_date" required />
+        </label>
+      </div>
+      <div class="grid">
+        <label>
+          Start Time (08:00–18:00)
+          <input type="time" name="start_time" min="08:00" max="18:00" value="09:00" required />
+        </label>
+        <label>
+          End Time (08:00–18:00)
+          <input type="time" name="end_time" min="08:00" max="18:00" value="10:00" required />
+        </label>
+      </div>
+      <label>
+        Purpose
+        <input type="text" name="purpose" placeholder="e.g., SDA Lab Practice" required />
+      </label>
+      <button type="submit">Submit Booking Request</button>
+    </form>
+  </article>
 {% endblock %}

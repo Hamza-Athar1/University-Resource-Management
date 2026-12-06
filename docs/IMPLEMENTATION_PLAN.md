@@ -300,8 +300,8 @@
 **Files:**
 - Create: `backend/app/presentation/templates/resources.html`, `backend/app/presentation/templates/my_bookings.html`
 
-- [ ] **Step 1:** Build `resources.html` (3-type filter + inline Booking Request `<form method="post" action="/bookings">`) and `my_bookings.html` (status badges, rejection reason, Cancel `<form method="post" action="/bookings/{id}/cancel">`).
-- [ ] **Step 2 (Explain this piece — 10 min):** Trace form submission to `booking_routes.py` and error re-rendering.
+- [x] **Step 1:** Build `resources.html` (3-type filter + inline Booking Request `<form method="post" action="/bookings">`) and `my_bookings.html` (status badges, rejection reason, Cancel `<form method="post" action="/bookings/{id}/cancel">`).
+- [x] **Step 2 (Explain this piece — 10 min):** Trace form submission to `booking_routes.py` and error re-rendering.
 
 ### Task 5.3: Admin Queue & Notification List *(Est. 1.5h)*
 **Files:**

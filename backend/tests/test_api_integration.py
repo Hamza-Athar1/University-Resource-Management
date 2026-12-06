@@ -210,3 +210,53 @@ def test_base_layout_renders_nav_role_switcher_and_admin_link(tmp_path: Path) ->
     admin_resp = client.get("/", headers={"X-User-Id": "3"}, follow_redirects=False)
     assert admin_resp.status_code == 200
     assert 'href="/admin"' in admin_resp.text
+
+
+def test_resources_and_my_bookings_templates_render_forms_and_cancel_controls(
+    tmp_path: Path,
+) -> None:
+    client = _make_client(tmp_path)
+    tomorrow = (date.today() + timedelta(days=1)).isoformat()
+
+    # Resources page has 3-type filter and inline booking request form.
+    res_page = client.get("/", headers={"X-User-Id": "1"}, follow_redirects=False)
+    assert res_page.status_code == 200
+    assert 'href="/?resource_type=CLASSROOM"' in res_page.text
+    assert 'href="/?resource_type=LABORATORY"' in res_page.text
+    assert 'href="/?resource_type=PROJECTOR"' in res_page.text
+    assert 'action="/bookings"' in res_page.text
+    assert 'name="booking_date"' in res_page.text
+    assert 'name="start_time"' in res_page.text
+    assert 'name="end_time"' in res_page.text
+    assert 'name="purpose"' in res_page.text
+
+    # Create booking #1 and check My Bookings shows badge + cancel form.
+    client.post(
+        "/bookings",
+        headers={"X-User-Id": "1"},
+        data={
+            "resource_id": "2",
+            "booking_date": tomorrow,
+            "start_time": "09:00",
+            "end_time": "10:00",
+            "purpose": "SDA Demo",
+        },
+        follow_redirects=False,
+    )
+    my_page = client.get("/bookings", headers={"X-User-Id": "1"}, follow_redirects=False)
+    assert my_page.status_code == 200
+    assert "CS Lab 1" in my_page.text
+    assert "badge-PENDING" in my_page.text
+    assert 'action="/bookings/1/cancel"' in my_page.text
+
+    # Reject booking #1 -> My Bookings shows rejection reason and hides Cancel form.
+    client.post(
+        "/bookings/1/reject",
+        headers={"X-User-Id": "3"},
+        data={"reason": "Equipment check"},
+        follow_redirects=False,
+    )
+    after_reject = client.get("/bookings", headers={"X-User-Id": "1"}, follow_redirects=False)
+    assert "badge-REJECTED" in after_reject.text
+    assert "Equipment check" in after_reject.text
+    assert 'action="/bookings/1/cancel"' not in after_reject.text
