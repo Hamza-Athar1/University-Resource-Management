@@ -1,0 +1,7 @@
+<!doctype html>
+<html>
+<body>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  {% for n in notifications %}<p>{{ n.message }}</p>{% endfor %}
+</body>
+</html>

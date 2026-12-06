@@ -269,17 +269,17 @@
 **Files:**
 - Create: `backend/app/presentation/dependencies.py`, `backend/app/presentation/auth_routes.py`, `backend/app/presentation/resource_routes.py`, `backend/app/presentation/booking_routes.py`, `backend/app/presentation/notification_routes.py`, `backend/app/main.py`, `backend/tests/test_api_integration.py`
 
-- [ ] **Step 1:** Write failing `TestClient` integration tests in `test_api_integration.py` calling **`create_app(str(tmp_path / "test.db"))`** (so tests **never touch `urms.db`**), using `date.today() + timedelta(...)`, `X-User-Id` header, and **`follow_redirects=False`** on every request:
+- [x] **Step 1:** Write failing `TestClient` integration tests in `test_api_integration.py` calling **`create_app(str(tmp_path / "test.db"))`** (so tests **never touch `urms.db`**), using `date.today() + timedelta(...)`, `X-User-Id` header, and **`follow_redirects=False`** on every request:
   - Switch demo user (`student1`, `student2`, `admin1`) and list/filter 3 resource types seeded via `ResourceFactoryRegistry`
   - Submit booking → `303` redirect on free slot; `409` with error banner if slot already `APPROVED`
   - Admin approves (`303`) → second competing booking approval returns **`409`** with error banner → Admin rejects (`303`) → illegal approve on `CANCELLED` returns **`409`**
   - Student calling approve/reject returns **`403`** (`test_student_cannot_approve_or_reject_returns_403`)
   - **Explicit cross-student cancel test (`test_student_cancel_other_student_booking_returns_403`):** `student1` creates booking, `student2` posts `/bookings/{id}/cancel` (`follow_redirects=False`) → asserts **`403`** with error banner
   - Owner receives notifications on Admin approve/reject/cancel and **0 notifications** on self-cancel
-- [ ] **Step 2:** Implement `dependencies.py` (`user_id` cookie or `X-User-Id` header) and the 4 route files so **each route handler catches `DomainError`, maps `ValidationError → 400`, `UnauthorizedActionError → 403`, `NotFoundError → 404`, `BookingConflictError / InvalidStateTransitionError → 409`, and re-renders the same Jinja2 template with an error banner and that HTTP status code**.
-- [ ] **Step 3:** Implement `main.py` exposing **`create_app(db_path: str = "urms.db") -> FastAPI`** (plus module-level `app = create_app()` for `uvicorn`) that initializes `DatabaseConnection(db_path)`, calls `init_schema()` + `seed_demo_users()`, seeds the 3 demo resources idempotently through **`ResourceFactoryRegistry`** + `ResourceRepository`, attaches `DatabaseNotificationObserver`, builds `BookingFacade`, and adds a **global `DomainError` handler applied ONLY to non-HTML paths** (e.g., `/api/*` or `Accept: application/json`).
-- [ ] **Step 4:** Run `pytest backend/tests -v` and confirm 100% pass without creating or touching `urms.db`; commit.
-- [ ] **Step 5 (Explain this piece — 10 min):** Explain `create_app(db_path)` test isolation, why `main.py` seeds resources via `ResourceFactoryRegistry`, and why HTML routes catch `DomainError` locally while tests use `follow_redirects=False`.
+- [x] **Step 2:** Implement `dependencies.py` (`user_id` cookie or `X-User-Id` header) and the 4 route files so **each route handler catches `DomainError`, maps `ValidationError → 400`, `UnauthorizedActionError → 403`, `NotFoundError → 404`, `BookingConflictError / InvalidStateTransitionError → 409`, and re-renders the same Jinja2 template with an error banner and that HTTP status code**.
+- [x] **Step 3:** Implement `main.py` exposing **`create_app(db_path: str = "urms.db") -> FastAPI`** (plus module-level `app = create_app()` for `uvicorn`) that initializes `DatabaseConnection(db_path)`, calls `init_schema()` + `seed_demo_users()`, seeds the 3 demo resources idempotently through **`ResourceFactoryRegistry`** + `ResourceRepository`, attaches `DatabaseNotificationObserver`, builds `BookingFacade`, and adds a **global `DomainError` handler applied ONLY to non-HTML paths** (e.g., `/api/*` or `Accept: application/json`).
+- [x] **Step 4:** Run `pytest backend/tests -v` and confirm 100% pass without creating or touching `urms.db`; commit.
+- [x] **Step 5 (Explain this piece — 10 min):** Explain `create_app(db_path)` test isolation, why `main.py` seeds resources via `ResourceFactoryRegistry`, and why HTML routes catch `DomainError` locally while tests use `follow_redirects=False`.
 
 ---
 

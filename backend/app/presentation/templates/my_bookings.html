@@ -1,0 +1,7 @@
+<!doctype html>
+<html>
+<body>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  {% for b in bookings %}<p>#{{ b.id }} {{ b.status.value }} {{ b.purpose }}</p>{% endfor %}
+</body>
+</html>
