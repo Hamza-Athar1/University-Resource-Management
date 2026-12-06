@@ -316,8 +316,8 @@
 **Files:**
 - Create: `docs/DEMO_SCRIPT.md`
 
-- [ ] **Step 1:** Write a crisp 5-minute demo script covering `student1` + `student2` competing bookings, `student2` trying to cancel `student1`'s booking (`403` banner), `admin1` approving #1 → getting `409` on #2 → rejecting #2, and `student1` viewing Observer notifications + cancelling #1 to free the slot; commit.
-- [ ] **Step 2 (Explain this piece — 10 min):** Walk through the script mentally against `FR-1..FR-6`.
+- [x] **Step 1:** Write a crisp 5-minute demo script covering `student1` + `student2` competing bookings, `student2` trying to cancel `student1`'s booking (`403` banner), `admin1` approving #1 → getting `409` on #2 → rejecting #2, and `student1` viewing Observer notifications + cancelling #1 to free the slot; commit.
+- [x] **Step 2 (Explain this piece — 10 min):** Walk through the script mentally against `FR-1..FR-7`.
 
 ---
 
