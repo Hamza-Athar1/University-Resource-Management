@@ -1,0 +1,48 @@
+@startuml activity_diagram
+title University Resource Booking System - Booking & Approval Activity Diagram
+
+skinparam shadowing false
+
+|Requester (Student / Admin)|
+start
+:Select demo role & browse resources;
+:Submit booking form\n(resource, date, start, end, purpose);
+
+|BookingFacade & Domain|
+:Validate time slot via Booking.validate_time_slot()\n(08:00-18:00, start < end, not past);
+if (Valid time slot & purpose?) then (No)
+  :Raise ValidationError (HTTP 400)\nRe-render resources.html with error banner;
+  stop
+else (Yes)
+  :Query BookingRepository.find_approved_conflicts();
+  if (Overlaps an APPROVED booking?) then (Yes)
+    :Raise BookingConflictError (HTTP 409)\nRe-render resources.html with error banner;
+    stop
+  else (No)
+    :Save Booking in PendingState\nReturn HTTP 303 -> /bookings;
+  endif
+endif
+
+|Admin / Lab-in-Charge|
+:Open Admin Pending Queue (/admin);
+if (Admin decision?) then (Reject)
+  |BookingFacade & Domain|
+  :booking.reject(reason)\n(PendingState -> RejectedState);
+  :Persist REJECTED status;
+  :Notify owner via DatabaseNotificationObserver;
+  stop
+else (Approve)
+  |BookingFacade & Domain|
+  :Recheck BookingRepository.find_approved_conflicts();
+  if (Competing booking already APPROVED?) then (Yes)
+    :Raise BookingConflictError (HTTP 409)\nLeave PENDING & re-render admin_queue.html;
+    stop
+  else (No)
+    :booking.approve()\n(PendingState -> ApprovedState);
+    :Persist APPROVED status;
+    :Notify owner via DatabaseNotificationObserver;
+    stop
+  endif
+endif
+
+@enduml

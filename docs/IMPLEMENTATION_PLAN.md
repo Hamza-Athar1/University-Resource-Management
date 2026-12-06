@@ -144,7 +144,7 @@
   - (b) `create_booking` (`Browser → BookingRouter → BookingFacade → BookingRepository.find_approved_conflicts → BookingRepository.create`)
   - (c) `approve_booking` (`Browser → BookingRouter → BookingFacade → BookingRepository.find_approved_conflicts → Booking.approve → BookingRepository.update_status → BookingEventSubject.notify → DatabaseNotificationObserver → NotificationRepository.create`)
 - [x] **Step 2:** Review `docs/uml/architecture.puml` against `class_diagram.puml` and export PNGs to `docs/uml/rendered/`.
-- [ ] **Step 3 *(Conditional — Skip unless instructor confirmed 5 required)*:** Create and export `activity_diagram.puml` and `state_machine.puml`.
+- [x] **Step 3 *(Conditional — Skip unless instructor confirmed 5 required)*:** Create and export `activity_diagram.puml` and `state_machine.puml`.
 - [x] **Step 4 (Verification & Commit):** Confirm all PNGs render cleanly; commit.
 - [x] **Step 5 (Explain this piece — 10 min):** Narrate the sequence flow from browser click to SQLite write and observer notification.
 

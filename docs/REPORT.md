@@ -73,6 +73,12 @@ All UML diagrams are authored in PlantUML (`docs/uml/*.puml`) and exported as PN
 ### 2.3 Sequence Diagram
 ![Sequence Diagram](uml/rendered/sequence_diagram.png)
 
+### 2.4 Activity Diagram
+![Activity Diagram](uml/rendered/activity_diagram.png)
+
+### 2.5 State Machine Diagram
+![State Machine Diagram](uml/rendered/state_machine.png)
+
 ---
 
 ## 3. Software Architecture & Justification

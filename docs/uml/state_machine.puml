@@ -1,0 +1,28 @@
+@startuml state_machine
+title University Resource Booking System - Booking State Machine Diagram
+
+skinparam shadowing false
+
+[*] --> PENDING : create_booking()\n[valid 08:00-18:00, not past,\nno APPROVED overlap]
+
+state PENDING : BookingState = PendingState\nAwaiting Admin review
+state APPROVED : BookingState = ApprovedState\nSlot reserved; blocks overlaps
+state REJECTED : BookingState = RejectedState\nTerminal state (stores rejection_reason)
+state CANCELLED : BookingState = CancelledState\nTerminal state (frees time slot)
+
+PENDING --> APPROVED : approve_booking() [Admin]\n[recheck: no APPROVED conflict]\n/ notify owner
+PENDING --> REJECTED : reject_booking(reason) [Admin]\n/ notify owner
+PENDING --> CANCELLED : cancel_booking() [Owner or Admin]\n/ notify owner if cancelled by Admin
+
+APPROVED --> CANCELLED : cancel_booking() [Owner or Admin]\n/ notify owner if cancelled by Admin
+
+REJECTED --> [*]
+CANCELLED --> [*]
+
+note bottom of REJECTED
+  Illegal transitions (e.g., approve() on
+  CANCELLED/REJECTED or reject() on APPROVED)
+  raise InvalidStateTransitionError (HTTP 409).
+end note
+
+@enduml
