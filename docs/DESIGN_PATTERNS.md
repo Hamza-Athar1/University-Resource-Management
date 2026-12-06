@@ -134,3 +134,62 @@ class ApprovedState(BookingState):
     def cancel(self, booking: Booking) -> None:
         booking.state = CancelledState()
 ```
+
+---
+
+## 3. Observer *(Behavioral)*
+
+- **Name & Category:** Observer — **Behavioral** design pattern.
+- **Problem It Solves:** When an Admin approves, rejects, or cancels a student's reservation, the booking owner needs an in-app notification—without coupling `domain/` entities to SQLite or hardcoding notification SQL inside `BookingFacade`. At the same time, when a booking owner cancels their *own* reservation, they should not receive a redundant self-notification.
+- **Why It Suits This Project:** Splitting the pattern cleanly across layers keeps `BookingEvent`, `BookingObserver`, and `BookingEventSubject` pure stdlib in `domain/observer.py`, while `DatabaseNotificationObserver` lives in `application/notification_observer.py` so it can depend on `NotificationRepository` (`infrastructure/`). Future notification channels (email, audit log) can attach new observers without modifying `BookingFacade`.
+- **Recipient Policy:**
+  - **Admin approves, rejects, or cancels a booking:** notifies the **booking owner** (`booking.user_id`).
+  - **Owner cancels own booking (`actor_user_id == target_user_id`):** emits **0 notifications**.
+- **Where & How It Is Implemented:**
+  - `backend/app/domain/observer.py` — `BookingEvent`, `BookingObserver` ABC, and `BookingEventSubject` (`attach`, `detach`, `notify`).
+  - `backend/app/application/notification_observer.py` — `DatabaseNotificationObserver` persisting alerts through `NotificationRepository`.
+- **Implementation Code (`backend/app/domain/observer.py` & `backend/app/application/notification_observer.py`):**
+
+```python
+class BookingObserver(ABC):
+    """Subscriber interface implemented by concrete notification handlers."""
+
+    @abstractmethod
+    def update(self, event: BookingEvent) -> None:
+        """Handle a booking lifecycle event."""
+
+
+class BookingEventSubject:
+    """Publisher that broadcasts BookingEvent updates to attached observers."""
+
+    def __init__(self) -> None:
+        self._observers: list[BookingObserver] = []
+
+    def attach(self, observer: BookingObserver) -> None:
+        if observer not in self._observers:
+            self._observers.append(observer)
+
+    def detach(self, observer: BookingObserver) -> None:
+        if observer in self._observers:
+            self._observers.remove(observer)
+
+    def notify(self, event: BookingEvent) -> None:
+        for observer in list(self._observers):
+            observer.update(event)
+
+
+class DatabaseNotificationObserver(BookingObserver):
+    """Saves in-app notifications for booking owners on Admin actions."""
+
+    def __init__(self, notification_repo: NotificationRepository) -> None:
+        self._repo = notification_repo
+
+    def update(self, event: BookingEvent) -> None:
+        if (
+            event.status == BookingStatus.CANCELLED
+            and event.actor_user_id is not None
+            and event.actor_user_id == event.target_user_id
+        ):
+            return
+        self._repo.create(event.target_user_id, event.booking_id, event.message)
+```

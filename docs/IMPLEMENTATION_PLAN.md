@@ -240,14 +240,14 @@
 - Modify: `backend/app/domain/observer.py`, `docs/DESIGN_PATTERNS.md`
 - Create: `backend/app/application/notification_observer.py`, `backend/tests/test_observer.py`
 
-- [ ] **Step 1:** Write failing tests in `test_observer.py` verifying:
+- [x] **Step 1:** Write failing tests in `test_observer.py` verifying:
   - `attach`, `detach`, and `notify` invoke `DatabaseNotificationObserver.update(event)` and persist a notification to the **booking owner** (`booking.user_id`) for Admin **approve**, **reject**, and **admin-initiated cancel** events
   - **Owner self-cancel emits 0 notifications** (never notifies the user who cancelled their own booking)
-- [ ] **Step 2:** Run `pytest backend/tests/test_observer.py -v` and confirm FAIL.
-- [ ] **Step 3:** Add `BookingObserver` and `BookingEventSubject` to `domain/observer.py`, and implement `DatabaseNotificationObserver` in `application/notification_observer.py`.
-- [ ] **Step 4:** Run `pytest backend/tests/test_observer.py -v` and confirm PASS; commit.
-- [ ] **Step 5 (15 min):** Write the **Observer** section of `docs/DESIGN_PATTERNS.md` (explicitly documenting the recipient policy).
-- [ ] **Step 6 (Explain this piece — 10 min):** Explain why `DatabaseNotificationObserver` lives in `application/` instead of `domain/` and why owner self-cancels emit no notification.
+- [x] **Step 2:** Run `pytest backend/tests/test_observer.py -v` and confirm FAIL.
+- [x] **Step 3:** Add `BookingObserver` and `BookingEventSubject` to `domain/observer.py`, and implement `DatabaseNotificationObserver` in `application/notification_observer.py`.
+- [x] **Step 4:** Run `pytest backend/tests/test_observer.py -v` and confirm PASS; commit.
+- [x] **Step 5 (15 min):** Write the **Observer** section of `docs/DESIGN_PATTERNS.md` (explicitly documenting the recipient policy).
+- [x] **Step 6 (Explain this piece — 10 min):** Explain why `DatabaseNotificationObserver` lives in `application/` instead of `domain/` and why owner self-cancels emit no notification.
 
 ### Task 4.4: `BookingFacade` (Structural Facade & Conflict Rules) *(Day 4 PM — Est. 2.25h)*
 **Files:**
