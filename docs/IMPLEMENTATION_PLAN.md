@@ -152,8 +152,8 @@
 **Files:**
 - Create: `docs/REPORT.md`
 
-- [ ] **Step 1 (~35 min):** Create `docs/REPORT.md` with Title/Course Header, Table of Contents, Section 1 (**Requirements** copied/linked cleanly from `docs/REQUIREMENTS.md`), Section 2 (**UML Diagrams** embedding the `docs/uml/rendered/*.png` files), Section 3 (**Architecture** placeholder linked to `ARCHITECTURE.md` + `architecture.png`), Section 4 (**Design Patterns** placeholder), Section 5 (**Prototype & Testing** placeholder), and final **References** placeholder page.
-- [ ] **Step 2 (Explain this piece — 10 min):** Check report flow matches the 40-mark grading rubric; commit `docs/REPORT.md`.
+- [x] **Step 1 (~35 min):** Create `docs/REPORT.md` with Title/Course Header, Table of Contents, Section 1 (**Requirements** copied/linked cleanly from `docs/REQUIREMENTS.md`), Section 2 (**UML Diagrams** embedding the `docs/uml/rendered/*.png` files), Section 3 (**Architecture** placeholder linked to `ARCHITECTURE.md` + `architecture.png`), Section 4 (**Design Patterns** placeholder), Section 5 (**Prototype & Testing** placeholder), and final **References** placeholder page.
+- [x] **Step 2 (Explain this piece — 10 min):** Check report flow matches the 40-mark grading rubric; commit `docs/REPORT.md`.
 
 ---
 
