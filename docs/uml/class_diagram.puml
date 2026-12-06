@@ -31,7 +31,7 @@ package "domain (shared stdlib-only)" {
     +role: UserRole
   }
 
-  abstract class Resource {
+  class Resource {
     +id: int | None
     +name: str
     +resource_type: ResourceType
@@ -50,6 +50,7 @@ package "domain (shared stdlib-only)" {
 
   abstract class ResourceCreator <<Factory Method>> {
     +{abstract} create_resource(id, name, location, capacity, metadata): Resource
+    -{static} _validate_common(name, capacity, capacity_label): str
   }
 
   class ClassroomCreator
@@ -78,7 +79,7 @@ package "domain (shared stdlib-only)" {
     +purpose: str
     +state: BookingState
     +rejection_reason: str | None
-    +created_at: datetime
+    +created_at: datetime | None
     +status: BookingStatus <<property>>
     +validate_time_slot(): None
     +overlaps_with(start: time, end: time): bool
@@ -110,7 +111,7 @@ package "domain (shared stdlib-only)" {
     +user_id: int
     +booking_id: int
     +message: str
-    +created_at: datetime
+    +created_at: datetime | None
   }
 
   class BookingEvent {
@@ -171,6 +172,7 @@ package "infrastructure" {
   class DatabaseConnection {
     +db_path: str
     +connect(): Connection
+    +close(): None
     +init_schema(): None
     +seed_demo_users(): None
   }
@@ -191,7 +193,7 @@ package "infrastructure" {
     +get_by_id(booking_id: int): Booking | None
     +list_all(status): list[Booking]
     +list_by_user(user_id: int): list[Booking]
-    +find_approved_conflicts(resource_id, booking_date, start_time, end_time, exclude_id): list[Booking]
+    +find_approved_conflicts(resource_id, booking_date, start_time, end_time, exclude_booking_id): list[Booking]
     +update_status(booking_id, status, rejection_reason): None
   }
 

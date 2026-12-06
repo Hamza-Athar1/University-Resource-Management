@@ -232,8 +232,8 @@
 **Files:**
 - Modify: `docs/uml/class_diagram.puml`, `docs/uml/rendered/class_diagram.png`
 
-- [ ] **Step 1 (20 min):** Diff `docs/uml/class_diagram.puml` against actual classes, fields, and method signatures in `backend/app/domain/` (`user.py`, `resource.py`, `resource_factory.py`, `booking.py`, `booking_state.py`, `observer.py`) and update any drifted names, parameters, or return types; re-export PNG and commit.
-- [ ] **Step 2 (Explain this piece — 10 min):** Confirm every class and method in the diagram matches code 1-to-1.
+- [x] **Step 1 (20 min):** Diff `docs/uml/class_diagram.puml` against actual classes, fields, and method signatures in `backend/app/domain/` (`user.py`, `resource.py`, `resource_factory.py`, `booking.py`, `booking_state.py`, `observer.py`) and update any drifted names, parameters, or return types; re-export PNG and commit.
+- [x] **Step 2 (Explain this piece — 10 min):** Confirm every class and method in the diagram matches code 1-to-1.
 
 ### Task 4.3: Observer Abstractions & `DatabaseNotificationObserver` *(Day 4 — Est. 1.5h)*
 **Files:**
