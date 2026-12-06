@@ -6,7 +6,9 @@
 
 **Architecture:** Top-down **Layered Architecture** (`presentation/ → application/ → infrastructure/`) with `domain/` as a **shared pure-Python model layer** imported by all three layers while importing nothing from them. `BookingFacade` (the Structural Facade and sole orchestrator—no separate `BookingService`) and `DatabaseNotificationObserver` live in `application/`. Server-rendered Jinja2 HTML forms in `presentation/` communicate with `BookingFacade`.
 
-**Tech Stack:** Python 3.13, FastAPI, Uvicorn, Jinja2, `python-multipart`, built-in `sqlite3` (`check_same_thread=False`), Pico.css (or one small `style.css`), pytest, httpx, PlantUML, Pandoc/Word for PDF export. *(Optional Day 5 polish: HTMX only if ahead of schedule.)*
+**Tech Stack:** Python 3.13, FastAPI, Uvicorn, Jinja2, `python-multipart`, built-in `sqlite3` (`check_same_thread=False`), Pico.css (or one small `style.css`), pytest, httpx, PlantUML (via Kroki PNG/SVG export), Microsoft Edge headless PDF export (+ Microsoft Word for `.docx` if needed). *(Optional Day 5 polish: HTMX only if ahead of schedule.)*
+
+**Verified Export Route (Task 0.3):** Render `.puml` → PNG via `https://kroki.io/plantuml/png`; convert `docs/REPORT.md` → styled HTML; export PDF via `"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=docs\REPORT.pdf file:///.../REPORT.html` (and open HTML in Microsoft Word → Save As `.docx` if DOCX is required).
 
 **Spec:** [ARCHITECTURE.md](file:///c:/CODING/Project/docs/ARCHITECTURE.md) and [architecture.puml](file:///c:/CODING/Project/docs/uml/architecture.puml)
 
@@ -90,8 +92,8 @@
 **Files:**
 - Create & Delete (scratch test): temporary 1-page Markdown + sample PNG test in `%TEMP%` (do not commit scratch file)
 
-- [ ] **Step 1 (~20 min):** Pick your export tool (**Pandoc** to `.docx`/`.pdf`, OR **VS Code Markdown PDF**, OR **LibreOffice/Word** paste from rendered Markdown), export a 1-page sample Markdown file with one embedded PNG from `architecture.puml`, and inspect the output page to confirm the image renders sharply.
-- [ ] **Step 2 (10 min):** Record the chosen export command/workflow at the top of `docs/IMPLEMENTATION_PLAN.md` or your notes so Day 6 Task 7.1 takes minutes without surprises.
+- [x] **Step 1 (~20 min):** Pick your export tool (**Pandoc** to `.docx`/`.pdf`, OR **VS Code Markdown PDF**, OR **LibreOffice/Word** paste from rendered Markdown), export a 1-page sample Markdown file with one embedded PNG from `architecture.puml`, and inspect the output page to confirm the image renders sharply.
+- [x] **Step 2 (10 min):** Record the chosen export command/workflow at the top of `docs/IMPLEMENTATION_PLAN.md` or your notes so Day 6 Task 7.1 takes minutes without surprises.
 
 ---
 
