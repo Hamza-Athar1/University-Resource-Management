@@ -2,29 +2,30 @@
 {% block title %}Notifications — URBS{% endblock %}
 
 {% block content %}
-  <h2>Notifications ({{ current_user.name }})</h2>
-  <p><small>Generated automatically by the Observer pattern when an Admin approves, rejects, or cancels your booking.</small></p>
+  <div class="page-header">
+    <div>
+      <h1>Notifications</h1>
+      <p>Chronological alerts generated automatically via the Observer pattern for <strong>{{ current_user.name }}</strong>.</p>
+    </div>
+  </div>
 
   {% if notifications %}
-  <table>
-    <thead>
-      <tr>
-        <th>Time</th>
-        <th>Booking</th>
-        <th>Message</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for n in notifications %}
-      <tr>
-        <td><small>{{ n.created_at.strftime("%Y-%m-%d %H:%M") if n.created_at else "" }}</small></td>
-        <td>#{{ n.booking_id }}</td>
-        <td>{{ n.message }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="notif-list">
+    {% for n in notifications %}
+    <div class="notif-item">
+      <div>
+        <span class="type-tag">#{{ n.booking_id }}</span>
+        <div class="notif-msg" style="margin-top:0.3rem;">{{ n.message }}</div>
+      </div>
+      <div class="notif-time">
+        {{ n.created_at.strftime("%Y-%m-%d %H:%M") if n.created_at else "" }}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
   {% else %}
-  <p>No notifications yet.</p>
+  <div class="card empty-state">
+    <p>No notifications yet. You will see alerts here when an Admin approves, rejects, or cancels one of your bookings.</p>
+  </div>
   {% endif %}
 {% endblock %}

@@ -4,60 +4,42 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}University Resource Booking System{% endblock %}</title>
-  <!-- Pico.css classless stylesheet (cited in docs/REPORT.md References) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css" />
-  <style>
-    .alert-error {
-      background: #fdecea;
-      border-left: 4px solid #c62828;
-      color: #8e1b1b;
-      padding: 0.75rem 1rem;
-      margin-bottom: 1rem;
-      border-radius: 4px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-    .badge-PENDING { background: #fff3cd; color: #7a5800; }
-    .badge-APPROVED { background: #d4edda; color: #155724; }
-    .badge-REJECTED { background: #f8d7da; color: #721c24; }
-    .badge-CANCELLED { background: #e2e3e5; color: #383d41; }
-    .role-form { display: flex; gap: 0.5rem; align-items: center; margin: 0; }
-    .role-form select, .role-form button { margin: 0; width: auto; padding: 0.35rem 0.65rem; }
-  </style>
+  <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <header class="container">
-    <nav>
-      <ul>
-        <li><strong>URBS</strong></li>
-        <li><a href="/">Resources</a></li>
-        <li><a href="/bookings">My Bookings</a></li>
-        {% if current_user.role.value == "ADMIN" %}
-        <li><a href="/admin">Admin Queue</a></li>
-        {% endif %}
-        <li><a href="/notifications">Notifications</a></li>
-      </ul>
-      <ul>
-        <li>
-          <form method="post" action="/login" class="role-form">
-            <label for="user_id" style="margin:0;">Active:</label>
-            <select id="user_id" name="user_id">
-              {% for u in users %}
-              <option value="{{ u.id }}" {% if u.id == current_user.id %}selected{% endif %}>
-                {{ u.name }} ({{ u.role.value }})
-              </option>
-              {% endfor %}
-            </select>
-            <button type="submit">Switch</button>
-          </form>
-        </li>
-      </ul>
-    </nav>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">URBS</span>
+        <span class="brand-text">
+          <span class="brand-title">Resource Booking</span>
+          <span class="brand-sub">Bahria University Islamabad</span>
+        </span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/">Resources</a></li>
+          <li><a href="/bookings">My Bookings</a></li>
+          {% if current_user.role.value == "ADMIN" %}
+          <li><a href="/admin">Admin Queue</a></li>
+          {% endif %}
+          <li><a href="/notifications">Notifications</a></li>
+        </ul>
+      </nav>
+
+      <form method="post" action="/login" class="role-form">
+        <label for="user_id">Role:</label>
+        <select id="user_id" name="user_id">
+          {% for u in users %}
+          <option value="{{ u.id }}" {% if u.id == current_user.id %}selected{% endif %}>
+            {{ u.name }} ({{ u.role.value }})
+          </option>
+          {% endfor %}
+        </select>
+        <button type="submit">Switch</button>
+      </form>
+    </div>
   </header>
 
   <main class="container">

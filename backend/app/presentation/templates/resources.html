@@ -2,73 +2,82 @@
 {% block title %}Resources — URBS{% endblock %}
 
 {% block content %}
-  <h2>University Resources</h2>
+  <div class="page-header">
+    <div>
+      <h1>University Resources</h1>
+      <p>Browse available classrooms, laboratories, and projectors, then submit a reservation request.</p>
+    </div>
+  </div>
 
-  <!-- 3-type filter bar -->
-  <p>
-    Filter:
-    <a href="/" role="button" {% if selected_type %}class="secondary outline"{% endif %}>All</a>
-    <a href="/?resource_type=CLASSROOM" role="button" {% if selected_type != "CLASSROOM" %}class="secondary outline"{% endif %}>Classroom</a>
-    <a href="/?resource_type=LABORATORY" role="button" {% if selected_type != "LABORATORY" %}class="secondary outline"{% endif %}>Laboratory</a>
-    <a href="/?resource_type=PROJECTOR" role="button" {% if selected_type != "PROJECTOR" %}class="secondary outline"{% endif %}>Projector</a>
-  </p>
+  <div class="filter-bar">
+    <a href="/" class="pill-btn {% if not selected_type %}active{% endif %}">All Resources</a>
+    <a href="/?resource_type=CLASSROOM" class="pill-btn {% if selected_type == 'CLASSROOM' %}active{% endif %}">Classroom</a>
+    <a href="/?resource_type=LABORATORY" class="pill-btn {% if selected_type == 'LABORATORY' %}active{% endif %}">Laboratory</a>
+    <a href="/?resource_type=PROJECTOR" class="pill-btn {% if selected_type == 'PROJECTOR' %}active{% endif %}">Projector</a>
+  </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Type</th>
-        <th>Location</th>
-        <th>Capacity</th>
-        <th>Details</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for r in resources %}
-      <tr>
-        <td><strong>{{ r.name }}</strong></td>
-        <td>{{ r.resource_type.value }}</td>
-        <td>{{ r.location }}</td>
-        <td>{{ r.capacity }}</td>
-        <td>{{ r.metadata }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="dashboard-grid">
+    <section>
+      <div class="resource-grid">
+        {% for r in resources %}
+        <article class="resource-card">
+          <div>
+            <span class="type-tag">{{ r.resource_type.value }}</span>
+            <h3>{{ r.name }}</h3>
+            <div class="resource-meta">
+              <div><strong>Location:</strong> {{ r.location }}</div>
+              <div><strong>Capacity:</strong> {{ r.capacity }}</div>
+              <div><strong>Details:</strong> {{ r.metadata }}</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-outline btn-full"
+            onclick="document.getElementById('booking-resource').value='{{ r.id }}'; document.getElementById('booking-form-card').scrollIntoView({behavior:'smooth'});"
+          >
+            Select to Book
+          </button>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
 
-  <article>
-    <h3>Request a Booking</h3>
-    <p><small>Campus hours: 08:00–18:00. Back-to-back touching slots are allowed.</small></p>
-    <form method="post" action="/bookings">
-      <div class="grid">
-        <label>
-          Resource
-          <select name="resource_id" required>
+    <aside id="booking-form-card" class="card form-card">
+      <h2>Request a Booking</h2>
+      <p class="form-hint">Campus hours: 08:00–18:00. Back-to-back touching slots are allowed.</p>
+      <form method="post" action="/bookings">
+        <div class="form-group">
+          <label for="booking-resource">Resource</label>
+          <select id="booking-resource" name="resource_id" required>
             {% for r in resources %}
             <option value="{{ r.id }}">{{ r.name }} ({{ r.resource_type.value }})</option>
             {% endfor %}
           </select>
-        </label>
-        <label>
-          Date
-          <input type="date" name="booking_date" required />
-        </label>
-      </div>
-      <div class="grid">
-        <label>
-          Start Time (08:00–18:00)
-          <input type="time" name="start_time" min="08:00" max="18:00" value="09:00" required />
-        </label>
-        <label>
-          End Time (08:00–18:00)
-          <input type="time" name="end_time" min="08:00" max="18:00" value="10:00" required />
-        </label>
-      </div>
-      <label>
-        Purpose
-        <input type="text" name="purpose" placeholder="e.g., SDA Lab Practice" required />
-      </label>
-      <button type="submit">Submit Booking Request</button>
-    </form>
-  </article>
+        </div>
+
+        <div class="form-group">
+          <label for="booking-date">Date</label>
+          <input id="booking-date" type="date" name="booking_date" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="start-time">Start Time</label>
+            <input id="start-time" type="time" name="start_time" min="08:00" max="18:00" value="09:00" required />
+          </div>
+          <div class="form-group">
+            <label for="end-time">End Time</label>
+            <input id="end-time" type="time" name="end_time" min="08:00" max="18:00" value="10:00" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="purpose">Purpose</label>
+          <input id="purpose" type="text" name="purpose" placeholder="e.g., SDA Lab Practice" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Submit Booking Request</button>
+      </form>
+    </aside>
+  </div>
 {% endblock %}

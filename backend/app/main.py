@@ -4,8 +4,11 @@ Run locally with: uvicorn app.main:create_app --factory --reload
 Tests call create_app(str(tmp_path / "test.db")) so urms.db is never touched.
 """
 
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.application.booking_facade import BookingFacade
 from app.application.notification_observer import DatabaseNotificationObserver
@@ -72,4 +75,7 @@ def create_app(db_path: str = "urms.db") -> FastAPI:
     app.include_router(resource_routes.router)
     app.include_router(booking_routes.router)
     app.include_router(notification_routes.router)
+
+    static_dir = Path(__file__).resolve().parent / "presentation" / "static"
+    app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
     return app

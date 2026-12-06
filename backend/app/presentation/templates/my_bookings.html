@@ -2,45 +2,60 @@
 {% block title %}My Bookings — URBS{% endblock %}
 
 {% block content %}
-  <h2>My Bookings ({{ current_user.name }})</h2>
+  <div class="page-header">
+    <div>
+      <h1>My Bookings</h1>
+      <p>Signed in as <strong>{{ current_user.name }}</strong> ({{ current_user.role.value }}).</p>
+    </div>
+  </div>
 
-  {% if bookings %}
-  <table>
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Resource</th>
-        <th>Date</th>
-        <th>Time</th>
-        <th>Purpose</th>
-        <th>Status</th>
-        <th>Notes / Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for b in bookings %}
-      <tr>
-        <td>#{{ b.id }}</td>
-        <td>{{ resources_by_id[b.resource_id].name if b.resource_id in resources_by_id else b.resource_id }}</td>
-        <td>{{ b.booking_date.isoformat() }}</td>
-        <td>{{ b.start_time.strftime("%H:%M") }}–{{ b.end_time.strftime("%H:%M") }}</td>
-        <td>{{ b.purpose }}</td>
-        <td><span class="badge badge-{{ b.status.value }}">{{ b.status.value }}</span></td>
-        <td>
-          {% if b.rejection_reason %}
-          <small>Reason: {{ b.rejection_reason }}</small>
-          {% endif %}
-          {% if b.status.value in ("PENDING", "APPROVED") %}
-          <form method="post" action="/bookings/{{ b.id }}/cancel" style="margin:0;">
-            <button type="submit" class="secondary outline">Cancel</button>
-          </form>
-          {% endif %}
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-  <p>No bookings yet. <a href="/">Browse resources to submit your first request.</a></p>
-  {% endif %}
+  <div class="card">
+    {% if bookings %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Resource</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Purpose</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td><strong>#{{ b.id }}</strong></td>
+            <td>{{ resources_by_id[b.resource_id].name if b.resource_id in resources_by_id else b.resource_id }}</td>
+            <td>{{ b.booking_date.isoformat() }}</td>
+            <td>{{ b.start_time.strftime("%H:%M") }}–{{ b.end_time.strftime("%H:%M") }}</td>
+            <td>
+              {{ b.purpose }}
+              {% if b.rejection_reason %}
+              <span class="reason-note">Reason: {{ b.rejection_reason }}</span>
+              {% endif %}
+            </td>
+            <td><span class="badge badge-{{ b.status.value }}">{{ b.status.value }}</span></td>
+            <td>
+              {% if b.status.value in ("PENDING", "APPROVED") %}
+              <form method="post" action="/bookings/{{ b.id }}/cancel" style="margin:0;">
+                <button type="submit" class="btn btn-danger-outline">Cancel</button>
+              </form>
+              {% else %}
+              <span style="color: var(--muted); font-size: 0.82rem;">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>No bookings yet. <a href="/">Browse resources to submit your first request.</a></p>
+    </div>
+    {% endif %}
+  </div>
 {% endblock %}

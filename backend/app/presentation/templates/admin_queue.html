@@ -2,45 +2,58 @@
 {% block title %}Admin Queue — URBS{% endblock %}
 
 {% block content %}
-  <h2>Admin Pending Approval Queue</h2>
+  <div class="page-header">
+    <div>
+      <h1>Admin Approval Queue</h1>
+      <p>Review pending reservation requests. Overlapping approvals are automatically blocked (HTTP 409).</p>
+    </div>
+  </div>
 
-  {% if bookings %}
-  <table>
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Requester</th>
-        <th>Resource</th>
-        <th>Date &amp; Time</th>
-        <th>Purpose</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for b in bookings %}
-      <tr>
-        <td>#{{ b.id }}</td>
-        <td>{{ users_by_id[b.user_id].name if b.user_id in users_by_id else b.user_id }}</td>
-        <td>{{ resources_by_id[b.resource_id].name if b.resource_id in resources_by_id else b.resource_id }}</td>
-        <td>
-          {{ b.booking_date.isoformat() }}<br />
-          <small>{{ b.start_time.strftime("%H:%M") }}–{{ b.end_time.strftime("%H:%M") }}</small>
-        </td>
-        <td>{{ b.purpose }}</td>
-        <td>
-          <form method="post" action="/bookings/{{ b.id }}/approve" style="margin-bottom:0.4rem;">
-            <button type="submit">Approve</button>
-          </form>
-          <form method="post" action="/bookings/{{ b.id }}/reject" style="display:flex;gap:0.4rem;margin:0;">
-            <input type="text" name="reason" placeholder="Reason (optional)" style="margin:0;" />
-            <button type="submit" class="secondary outline" style="margin:0;width:auto;">Reject</button>
-          </form>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-  <p>No pending booking requests to review.</p>
-  {% endif %}
+  <div class="card">
+    {% if bookings %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Requester</th>
+            <th>Resource</th>
+            <th>Date &amp; Time</th>
+            <th>Purpose</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td><strong>#{{ b.id }}</strong></td>
+            <td>{{ users_by_id[b.user_id].name if b.user_id in users_by_id else b.user_id }}</td>
+            <td>{{ resources_by_id[b.resource_id].name if b.resource_id in resources_by_id else b.resource_id }}</td>
+            <td>
+              <div>{{ b.booking_date.isoformat() }}</div>
+              <small style="color: var(--muted);">{{ b.start_time.strftime("%H:%M") }}–{{ b.end_time.strftime("%H:%M") }}</small>
+            </td>
+            <td>{{ b.purpose }}</td>
+            <td>
+              <div class="admin-actions">
+                <form method="post" action="/bookings/{{ b.id }}/approve" style="margin:0;">
+                  <button type="submit" class="btn btn-success">Approve</button>
+                </form>
+                <form method="post" action="/bookings/{{ b.id }}/reject" class="reject-inline">
+                  <input type="text" name="reason" placeholder="Reason (optional)" />
+                  <button type="submit" class="btn btn-danger-outline">Reject</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>No pending booking requests to review right now.</p>
+    </div>
+    {% endif %}
+  </div>
 {% endblock %}

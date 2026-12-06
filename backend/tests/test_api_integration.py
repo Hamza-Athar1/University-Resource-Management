@@ -198,7 +198,9 @@ def test_base_layout_renders_nav_role_switcher_and_admin_link(tmp_path: Path) ->
 
     student_resp = client.get("/", headers={"X-User-Id": "1"}, follow_redirects=False)
     assert student_resp.status_code == 200
-    assert "pico.min.css" in student_resp.text
+    assert "/static/style.css" in student_resp.text
+    css_resp = client.get("/static/style.css", follow_redirects=False)
+    assert css_resp.status_code == 200
     assert 'action="/login"' in student_resp.text
     assert "Sara Khan" in student_resp.text
     assert "Ali Raza" in student_resp.text
