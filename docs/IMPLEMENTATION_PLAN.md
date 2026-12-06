@@ -254,16 +254,16 @@
 - Create: `backend/app/application/booking_facade.py`, `backend/tests/test_booking_facade.py`
 - Modify: `docs/DESIGN_PATTERNS.md`
 
-- [ ] **Step 1:** Write failing tests in `test_booking_facade.py` using `date.today() + timedelta(days=...)` and an isolated `:memory:` or `tmp_path` SQLite DB:
+- [x] **Step 1:** Write failing tests in `test_booking_facade.py` using `date.today() + timedelta(days=...)` and an isolated `:memory:` or `tmp_path` SQLite DB:
   - `create_booking` rejects slots overlapping an already `APPROVED` booking (`BookingConflictError`), while allowing competing `PENDING` requests and back-to-back touching slots
   - `approve_booking` rechecks `find_approved_conflicts` and rejects a second competing `PENDING` booking (`BookingConflictError`)
   - Student trying to approve/reject raises `UnauthorizedActionError`
   - **Explicit cross-student test (`test_student_cannot_cancel_another_students_booking`):** `student1` creates booking; `student2` calls `cancel_booking` → raises `UnauthorizedActionError`
   - Admin approve/reject/cancel notify `booking.user_id` via `BookingEventSubject`; owner self-cancel emits **0 notifications**
-- [ ] **Step 2:** Run `pytest backend/tests/test_booking_facade.py -v` and confirm FAIL.
-- [ ] **Step 3:** Implement `BookingFacade` in `booking_facade.py` (emitting notification on `cancel_booking` only when `actor.role == UserRole.ADMIN` and `actor.id != booking.user_id`) and debug until all tests pass; commit.
-- [ ] **Step 4 (15 min):** Write the **Facade** section of `docs/DESIGN_PATTERNS.md`.
-- [ ] **Step 5 (Explain this piece — 10 min):** Explain the **"Facade vs. domain rules"** split (`Booking`/`BookingState` own rules; `BookingFacade` only coordinates).
+- [x] **Step 2:** Run `pytest backend/tests/test_booking_facade.py -v` and confirm FAIL.
+- [x] **Step 3:** Implement `BookingFacade` in `booking_facade.py` (emitting notification on `cancel_booking` only when `actor.role == UserRole.ADMIN` and `actor.id != booking.user_id`) and debug until all tests pass; commit.
+- [x] **Step 4 (15 min):** Write the **Facade** section of `docs/DESIGN_PATTERNS.md`.
+- [x] **Step 5 (Explain this piece — 10 min):** Explain the **"Facade vs. domain rules"** split (`Booking`/`BookingState` own rules; `BookingFacade` only coordinates).
 
 ### Task 4.5: Presentation Routes, `create_app(db_path)` & API Integration Tests *(Day 5 AM — Est. 2.25h)*
 **Files:**

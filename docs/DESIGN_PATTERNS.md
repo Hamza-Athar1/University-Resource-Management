@@ -193,3 +193,63 @@ class DatabaseNotificationObserver(BookingObserver):
             return
         self._repo.create(event.target_user_id, event.booking_id, event.message)
 ```
+
+---
+
+## 4. Facade *(Structural)*
+
+- **Name & Category:** Facade — **Structural** design pattern.
+- **Problem It Solves:** Executing a university booking workflow (such as approving or cancelling a reservation) coordinates multiple subsystems: `UserRepository` (role verification), `ResourceRepository`, `BookingRepository` (loading, overlap queries, saving), `Booking` / `BookingState` (validation and lifecycle transitions), and `BookingEventSubject` (broadcasting notifications). Exposing all of these directly to FastAPI route handlers would tightly couple the presentation layer to internal domain and database details.
+- **Why It Suits This Project:** `BookingFacade` acts as the sole application orchestrator (no separate `BookingService`) providing one clean, plain-English method per user action (`create_booking`, `approve_booking`, `reject_booking`, `cancel_booking`, etc.). **Facade vs. Domain Rules:** business rules (campus hours `08:00–18:00`, overlap math, and legal state transitions) live inside `Booking` and `BookingState`; `BookingFacade` only coordinates fetching, invoking those rules, saving, and notifying.
+- **Where & How It Is Implemented:**
+  - `backend/app/application/booking_facade.py` — `BookingFacade`.
+- **Implementation Code (`backend/app/application/booking_facade.py`):**
+
+```python
+class BookingFacade:
+    """Single entry point for web routes to execute university booking workflows."""
+
+    def __init__(
+        self,
+        user_repo: UserRepository,
+        resource_repo: ResourceRepository,
+        booking_repo: BookingRepository,
+        notification_repo: NotificationRepository,
+        subject: BookingEventSubject,
+    ) -> None:
+        self._users = user_repo
+        self._resources = resource_repo
+        self._bookings = booking_repo
+        self._notifications = notification_repo
+        self._subject = subject
+
+    def approve_booking(self, booking_id: int, admin_user_id: int) -> Booking:
+        admin = self._require_admin(admin_user_id)
+        booking = self._get_booking_or_raise(booking_id)
+
+        if booking.status == BookingStatus.PENDING:
+            conflicts = self._bookings.find_approved_conflicts(
+                booking.resource_id,
+                booking.booking_date,
+                booking.start_time,
+                booking.end_time,
+                exclude_booking_id=booking.id,
+            )
+            if conflicts:
+                raise BookingConflictError(
+                    "Cannot approve: another approved booking already occupies this time slot."
+                )
+
+        booking.approve()
+        self._bookings.update_status(booking.id, booking.status, None)
+        self._subject.notify(
+            BookingEvent(
+                booking_id=booking.id,
+                target_user_id=booking.user_id,
+                status=booking.status,
+                message=f"Booking #{booking.id} was approved by {admin.name}.",
+                actor_user_id=admin.id,
+            )
+        )
+        return booking
+```
