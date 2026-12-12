@@ -6,7 +6,7 @@ skinparam shadowing false
 skinparam linetype ortho
 
 package "Client Tier (Browser)" {
-  [HTML Pages + Classless CSS\n(Jinja2 Rendered Forms\n+ Optional HTMX)] as Browser
+  [HTML Pages + Local CSS\n(Jinja2 Rendered Forms\n& /static/style.css)] as Browser
 }
 
 package "Backend (Python / FastAPI - Layered Architecture)" {

@@ -48,7 +48,7 @@ skinparam shadowing false
 skinparam linetype ortho
 
 package "Client Tier (Browser)" {
-  [HTML Pages + Classless CSS\n(Jinja2 Rendered Forms\n+ Optional HTMX)] as Browser
+  [HTML Pages + Local CSS\n(Jinja2 Rendered Forms\n& /static/style.css)] as Browser
 }
 
 package "Backend (Python / FastAPI - Layered Architecture)" {
@@ -194,9 +194,9 @@ Project/
     │   │   ├── resource_routes.py      # GET / (browse & filter 3 resource types)
     │   │   ├── booking_routes.py       # POST /bookings, GET /bookings, /cancel, /admin, /approve, /reject
     │   │   ├── notification_routes.py  # GET /notifications (plain chronological list)
-    │   │   ├── static/                 # (if local CSS used; or Pico.css classless CDN in base.html)
+    │   │   ├── static/                 # Offline dashboard stylesheet (style.css mounted at /static)
     │   │   └── templates/              # Jinja2 HTML views
-    │   │       ├── base.html           # Shared layout, classless CSS link, nav & demo user bar
+    │   │       ├── base.html           # Shared layout, /static/style.css link, nav & demo user bar
     │   │       ├── resources.html      # Browse/filter resources + Booking Request form
     │   │       ├── my_bookings.html    # Student bookings list + Cancel form
     │   │       ├── admin_queue.html    # Admin Pending queue + Approve / Reject forms + 409 alert
@@ -406,6 +406,6 @@ class DatabaseNotificationObserver(BookingObserver):
 | **FastAPI** | Python web framework for routes, form handling, and error mapping | MIT License — https://fastapi.tiangolo.com/ |
 | **Uvicorn** | ASGI server running FastAPI locally | BSD-3-Clause — https://www.uvicorn.org/ |
 | **Jinja2 & `python-multipart`** | Server-side HTML template rendering and HTML form parsing | BSD-3-Clause — https://jinja.palletsprojects.com/ |
-| **Pico.css** *(or `static/style.css`)* | Minimal classless CSS styling for clean forms and tables *(cite if Pico.css is used)* | MIT License — https://picocss.com/ |
+| **Custom Local CSS (`static/style.css`)** | Offline responsive university dashboard styling (zero external CDN dependency) | Project-authored (`backend/app/presentation/static/style.css`) |
 | **pytest & httpx** | Automated backend unit and integration testing (`TestClient`) | MIT / BSD-3-Clause — https://docs.pytest.org/ |
 | **PlantUML** | Text-to-UML diagram generation | GPL / Eclipse Public License — https://plantuml.com/ |

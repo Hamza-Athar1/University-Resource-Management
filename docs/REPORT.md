@@ -234,8 +234,8 @@ class BookingFacade:
 2. **FastAPI** — Sebastián Ramírez. MIT License. https://fastapi.tiangolo.com/
 3. **Uvicorn** — Encode OSS Ltd. BSD-3-Clause License. https://www.uvicorn.org/
 4. **Jinja2 & `python-multipart`** — Pallets Projects / Andrew Dunham. BSD-3-Clause / Apache-2.0. https://jinja.palletsprojects.com/
-5. **Pico.css** — Minimal Classless CSS Framework. MIT License. https://picocss.com/
-6. **pytest & httpx** — Automated Python testing & HTTP client for FastAPI `TestClient`. MIT / BSD-3-Clause. https://docs.pytest.org/
-7. **PlantUML & Kroki** — Text-to-UML diagramming and PNG rendering. https://plantuml.com/ | https://kroki.io/
-8. **Gamma, E., Helm, R., Johnson, R., & Vlissides, J. (1994).** *Design Patterns: Elements of Reusable Object-Oriented Software.* Addison-Wesley.
-9. **Microsoft Edge Headless PDF Export** — Used to convert the compiled Markdown/HTML report with embedded PNG diagrams into `docs/REPORT.pdf`.
+5. **pytest & httpx** — Automated Python testing & HTTP client for FastAPI `TestClient`. MIT / BSD-3-Clause. https://docs.pytest.org/
+6. **PlantUML & Kroki** — Text-to-UML diagramming and PNG rendering. https://plantuml.com/ | https://kroki.io/
+7. **Gamma, E., Helm, R., Johnson, R., & Vlissides, J. (1994).** *Design Patterns: Elements of Reusable Object-Oriented Software.* Addison-Wesley.
+8. **Microsoft Edge Headless PDF Export** — Used to convert the compiled Markdown/HTML report with embedded PNG diagrams into `docs/REPORT.pdf`.
+*(Note: UI styling uses a custom local offline stylesheet at `backend/app/presentation/static/style.css` mounted via FastAPI `StaticFiles`—no external CSS CDN required.)*
