@@ -1,9 +1,17 @@
 # University Resource Booking System (URBS) — Project Report
 
 **Course:** Software Design & Architecture Lab (Fall 2026)  
-**Institution:** Bahria University Islamabad  
-**Student:** Hamza Athar *(Solo Submission)*  
-**Submission Target:** 11 Dec 2026 *(Official Deadline: 12 Dec 2026)*  
+**Instructor:** Aima Zahoor  
+**Institution:** Bahria University, Islamabad Campus (Department of Computer Science)  
+**Submission Date:** 12 Dec 2026  
+
+### Group Members
+
+| Name | Enrollment / Roll No. |
+|---|---|
+| **Ameer Hamza Athar** | `01-134232-040` |
+| **Aryan Akram** | `01-134232-113` |
+| **Muhammad Ahmed** | `01-134232-196` |
 
 ---
 

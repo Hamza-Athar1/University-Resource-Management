@@ -1,7 +1,9 @@
-# Design Patterns Documentation — University Resource Booking System (Solo MVP)
+# Design Patterns Documentation — University Resource Booking System (URBS)
 
-> **Course:** Software Design & Architecture Lab — Bahria University Islamabad (Fall 2026)  
-> **Patterns Documented:** 4 GoF Patterns (1 Creational, 1 Structural, 2 Behavioral)
+> **Course:** Software Design & Architecture Lab — Bahria University, Islamabad Campus (Fall 2026)  
+> **Instructor:** Aima Zahoor  
+> **Group Members:** Ameer Hamza Athar (`01-134232-040`), Aryan Akram (`01-134232-113`), Muhammad Ahmed (`01-134232-196`)  
+> **Patterns Documented:** 5 GoF Patterns (1 Creational, 1 Structural, 3 Behavioral)
 
 ---
 

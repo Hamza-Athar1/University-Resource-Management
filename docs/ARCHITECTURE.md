@@ -1,8 +1,9 @@
-# Software Architecture Document — University Resource Booking System (Solo MVP)
+# Software Architecture Document — University Resource Booking System (URBS)
 
-> **Status:** Planning Baseline (Single Source of Truth for Implementation, UML, and Viva)  
-> **Course:** Software Design & Architecture Lab — Bahria University Islamabad (Fall 2026)  
-> **Developer:** Solo | **Target Completion:** 11 Dec 2026 Night (12 Dec Emergency Buffer Only)
+> **Course:** Software Design & Architecture Lab — Bahria University, Islamabad Campus (Fall 2026)  
+> **Instructor:** Aima Zahoor  
+> **Group Members:** Ameer Hamza Athar (`01-134232-040`), Aryan Akram (`01-134232-113`), Muhammad Ahmed (`01-134232-196`)  
+> **Submission Deadline:** 12 Dec 2026
 
 ---
 

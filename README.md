@@ -1,6 +1,12 @@
 # University Resource Booking System (URBS)
 
-**Course:** Software Design & Architecture Lab (Fall 2026) — Bahria University Islamabad  
+**Course:** Software Design & Architecture Lab (Fall 2026) — Bahria University, Islamabad Campus  
+**Instructor:** Aima Zahoor  
+**Group Members:**
+- **Ameer Hamza Athar** (`01-134232-040`)
+- **Aryan Akram** (`01-134232-113`)
+- **Muhammad Ahmed** (`01-134232-196`)
+
 **Architecture:** Strict Layered Architecture (`presentation/ → application/ → infrastructure/`, with `domain/` as a shared stdlib-only model package)  
 **Design Patterns (5 GoF):** **Factory Method** (Creational), **Facade** (Structural), **State** (Behavioral), **Observer** (Behavioral — DB + Email), **Strategy** (Behavioral — Faculty Priority)  
 **Stack:** Python 3.13, FastAPI, Uvicorn, Jinja2, SQLite (`check_same_thread=False`), offline local CSS (`static/style.css`), `pytest`, PlantUML
