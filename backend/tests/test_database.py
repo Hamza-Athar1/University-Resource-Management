@@ -33,6 +33,7 @@ def test_seed_demo_users_is_idempotent_and_seeds_three_users() -> None:
         ("student1@bahria.edu.pk", "STUDENT"),
         ("student2@bahria.edu.pk", "STUDENT"),
         ("admin1@bahria.edu.pk", "ADMIN"),
+        ("faculty1@bahria.edu.pk", "FACULTY"),
     ]
     db.close()
 
@@ -56,5 +57,5 @@ def test_connection_uses_row_factory_and_check_same_thread_false(tmp_path: Path)
     thread.start()
     thread.join()
 
-    assert result == [3]
+    assert result == [4]
     db.close()

@@ -27,7 +27,12 @@
           {% for b in bookings %}
           <tr>
             <td><strong>#{{ b.id }}</strong></td>
-            <td>{{ users_by_id[b.user_id].name if b.user_id in users_by_id else b.user_id }}</td>
+            <td>
+              {{ users_by_id[b.user_id].name if b.user_id in users_by_id else b.user_id }}
+              {% if b.user_id in users_by_id and users_by_id[b.user_id].role.value == "FACULTY" %}
+              <div><span class="type-tag" style="background:#f3e8ff; color:#6b21a8; margin-top:0.2rem;">FACULTY PRIORITY</span></div>
+              {% endif %}
+            </td>
             <td>{{ resources_by_id[b.resource_id].name if b.resource_id in resources_by_id else b.resource_id }}</td>
             <td>
               <div>{{ b.booking_date.isoformat() }}</div>
@@ -82,7 +87,12 @@
           {% for b in approved_bookings %}
           <tr>
             <td><strong>#{{ b.id }}</strong></td>
-            <td>{{ users_by_id[b.user_id].name if b.user_id in users_by_id else b.user_id }}</td>
+            <td>
+              {{ users_by_id[b.user_id].name if b.user_id in users_by_id else b.user_id }}
+              {% if b.user_id in users_by_id and users_by_id[b.user_id].role.value == "FACULTY" %}
+              <div><span class="type-tag" style="background:#f3e8ff; color:#6b21a8; margin-top:0.2rem;">FACULTY PRIORITY</span></div>
+              {% endif %}
+            </td>
             <td>{{ resources_by_id[b.resource_id].name if b.resource_id in resources_by_id else b.resource_id }}</td>
             <td>
               <div>{{ b.booking_date.isoformat() }}</div>

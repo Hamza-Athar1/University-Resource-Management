@@ -2,6 +2,7 @@
 
 import sqlite3
 
+from app.domain.auth import hash_password
 from app.domain.enums import UserRole
 
 
@@ -31,7 +32,8 @@ class DatabaseConnection:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
                 email TEXT NOT NULL UNIQUE,
-                role TEXT NOT NULL
+                role TEXT NOT NULL,
+                password_hash TEXT NOT NULL DEFAULT ''
             );
 
             CREATE TABLE IF NOT EXISTS resources (
@@ -72,14 +74,35 @@ class DatabaseConnection:
         self._conn.commit()
 
     def seed_demo_users(self) -> None:
-        """Insert the three simulated demo accounts idempotently (real auth is out of scope)."""
+        """Insert the four demo accounts (Student x2, Admin, Faculty) with PBKDF2 password hashes."""
         demo_users = [
-            ("Sara Khan", "student1@bahria.edu.pk", UserRole.STUDENT.value),
-            ("Ali Raza", "student2@bahria.edu.pk", UserRole.STUDENT.value),
-            ("Lab-in-Charge Bilal", "admin1@bahria.edu.pk", UserRole.ADMIN.value),
+            (
+                "Sara Khan",
+                "student1@bahria.edu.pk",
+                UserRole.STUDENT.value,
+                hash_password("student123", salt="urbs-student1"),
+            ),
+            (
+                "Ali Raza",
+                "student2@bahria.edu.pk",
+                UserRole.STUDENT.value,
+                hash_password("student123", salt="urbs-student2"),
+            ),
+            (
+                "Lab-in-Charge Bilal",
+                "admin1@bahria.edu.pk",
+                UserRole.ADMIN.value,
+                hash_password("admin123", salt="urbs-admin1"),
+            ),
+            (
+                "Dr. Tariq Mehmood",
+                "faculty1@bahria.edu.pk",
+                UserRole.FACULTY.value,
+                hash_password("faculty123", salt="urbs-faculty1"),
+            ),
         ]
         self._conn.executemany(
-            "INSERT OR IGNORE INTO users (name, email, role) VALUES (?, ?, ?)",
+            "INSERT OR IGNORE INTO users (name, email, role, password_hash) VALUES (?, ?, ?, ?)",
             demo_users,
         )
         self._conn.commit()

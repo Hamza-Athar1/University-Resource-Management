@@ -2,7 +2,7 @@
 
 **Course:** Software Design & Architecture Lab (Fall 2026) — Bahria University Islamabad  
 **Architecture:** Strict Layered Architecture (`presentation/ → application/ → infrastructure/`, with `domain/` as a shared stdlib-only model package)  
-**Design Patterns (4 GoF):** **Factory Method** (Creational), **Facade** (Structural), **State** (Behavioral), **Observer** (Behavioral)  
+**Design Patterns (5 GoF):** **Factory Method** (Creational), **Facade** (Structural), **State** (Behavioral), **Observer** (Behavioral — DB + Email), **Strategy** (Behavioral — Faculty Priority)  
 **Stack:** Python 3.13, FastAPI, Uvicorn, Jinja2, SQLite (`check_same_thread=False`), offline local CSS (`static/style.css`), `pytest`, PlantUML
 
 ---
@@ -22,10 +22,11 @@ python -m venv .venv
 
 Open **http://127.0.0.1:8000** in your browser.
 
-### Seeded Demo Accounts (Simulated Roles — Auth Out of Scope)
-- **Sara Khan** (`student1@bahria.edu.pk`, `STUDENT`)
-- **Ali Raza** (`student2@bahria.edu.pk`, `STUDENT`)
-- **Lab-in-Charge Bilal** (`admin1@bahria.edu.pk`, `ADMIN`)
+### Seeded Demo Accounts (PBKDF2 Password Auth + HMAC Signed Sessions)
+- **Sara Khan** (`student1@bahria.edu.pk` / `student123`, `STUDENT`)
+- **Ali Raza** (`student2@bahria.edu.pk` / `student123`, `STUDENT`)
+- **Dr. Tariq Mehmood** (`faculty1@bahria.edu.pk` / `faculty123`, `FACULTY`)
+- **Lab-in-Charge Bilal** (`admin1@bahria.edu.pk` / `admin123`, `ADMIN`)
 
 ---
 
@@ -34,7 +35,7 @@ Open **http://127.0.0.1:8000** in your browser.
 From `backend/`:
 
 ```powershell
-# Run all 37 unit & integration tests (isolated tmp_path / :memory: DBs; never touches urms.db)
+# Run all 42 unit & integration tests (isolated tmp_path / :memory: DBs; never touches urms.db)
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 

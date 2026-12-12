@@ -37,9 +37,71 @@
           >
             Select to Book
           </button>
+          {% if current_user.role.value == "ADMIN" %}
+          <details style="margin-top:0.35rem;">
+            <summary style="font-size:0.82rem; color: var(--primary); cursor:pointer; font-weight:600;">Edit Resource</summary>
+            <form method="post" action="/resources/{{ r.id }}/edit" style="margin-top:0.5rem;">
+              <div class="form-group">
+                <label>Name</label>
+                <input type="text" name="name" value="{{ r.name }}" required />
+              </div>
+              <div class="form-group">
+                <label>Location</label>
+                <input type="text" name="location" value="{{ r.location }}" required />
+              </div>
+              <div class="form-group">
+                <label>Capacity</label>
+                <input type="number" name="capacity" min="1" value="{{ r.capacity }}" required />
+              </div>
+              <div class="form-group">
+                <label>Details</label>
+                <input type="text" name="metadata" value="{{ r.metadata }}" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Save Changes</button>
+            </form>
+          </details>
+          {% endif %}
         </article>
         {% endfor %}
       </div>
+
+      {% if current_user.role.value == "ADMIN" %}
+      <div class="card" style="margin-top:1.5rem;">
+        <h2 style="margin-top:0; font-size:1.15rem; color: var(--navy);">Admin: Add New Resource</h2>
+        <p class="form-hint">Instantiated and validated through <code>ResourceFactoryRegistry</code> (Factory Method).</p>
+        <form method="post" action="/resources">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="new-type">Resource Type</label>
+              <select id="new-type" name="resource_type" required>
+                <option value="CLASSROOM">CLASSROOM</option>
+                <option value="LABORATORY">LABORATORY</option>
+                <option value="PROJECTOR">PROJECTOR</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-name">Name</label>
+              <input id="new-name" type="text" name="name" placeholder="e.g., Room 305" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="new-location">Location</label>
+              <input id="new-location" type="text" name="location" placeholder="e.g., Block C" required />
+            </div>
+            <div class="form-group">
+              <label for="new-capacity">Capacity</label>
+              <input id="new-capacity" type="number" name="capacity" min="1" value="30" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="new-metadata">Details / Metadata</label>
+            <input id="new-metadata" type="text" name="metadata" placeholder="e.g., Smartboard & AC" />
+          </div>
+          <button type="submit" class="btn btn-primary">Add Resource</button>
+        </form>
+      </div>
+      {% endif %}
     </section>
 
     <aside id="booking-form-card" class="card form-card">

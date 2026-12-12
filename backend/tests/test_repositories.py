@@ -24,9 +24,10 @@ def test_user_repository_lists_and_fetches_seeded_users() -> None:
     repo = UserRepository(db)
 
     users = repo.list_all()
-    assert len(users) == 3
+    assert len(users) == 4
     assert users[0].role == UserRole.STUDENT
     assert users[2].role == UserRole.ADMIN
+    assert users[3].role == UserRole.FACULTY
 
     fetched = repo.get_by_id(users[0].id)
     assert fetched is not None

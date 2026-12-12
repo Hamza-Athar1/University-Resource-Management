@@ -35,8 +35,9 @@ The **University Resource Booking System (URBS)** is a browser-based web applica
 ### 1.2 Stakeholders & User Roles
 | Role | Seeded Demo Account(s) | Responsibilities |
 |---|---|---|
-| **Student (`STUDENT`)** | `student1@bahria.edu.pk` (Sara Khan), `student2@bahria.edu.pk` (Ali Raza) | Select demo role, browse/filter 3 resource types, submit booking requests (`08:00–18:00`), view/cancel own bookings, view notifications |
-| **Admin / Lab-in-Charge (`ADMIN`)** | `admin1@bahria.edu.pk` (Lab-in-Charge Bilal) | Review `PENDING` bookings, approve non-conflicting requests, reject with optional reason, cancel any booking |
+| **Student (`STUDENT`)** | `student1@bahria.edu.pk` (Sara Khan), `student2@bahria.edu.pk` (Ali Raza) | Sign in (`student123`), browse/filter 3 resource types, submit booking requests (`08:00–18:00`), view/cancel own bookings, view notifications |
+| **Faculty (`FACULTY`)** | `faculty1@bahria.edu.pk` (Dr. Tariq Mehmood) | Sign in (`faculty123`), same booking abilities as Student, plus **Faculty Priority** ordering in the Admin queue via `FacultyFirstPriorityStrategy` |
+| **Admin / Lab-in-Charge (`ADMIN`)** | `admin1@bahria.edu.pk` (Lab-in-Charge Bilal) | Sign in (`admin123`), add/edit resources via Factory Method, review priority-sorted `PENDING` bookings, approve/reject, cancel any booking |
 
 ### 1.3 Functional Requirements (`FR-1` – `FR-7`)
 | ID | Requirement | Summary |
@@ -216,13 +217,29 @@ class BookingFacade:
         return booking
 ```
 
+### 4.5 Strategy *(Behavioral)*
+- **Problem:** Ranking competing pending bookings (`Faculty` before `Student` vs. First-Come-First-Served) should be swappable without rewriting `BookingFacade`.
+- **Location:** `backend/app/domain/priority_strategy.py` (`PriorityStrategy`, `FacultyFirstPriorityStrategy`, `FirstComeFirstServedStrategy`), injected into `BookingFacade` in `main.py`.
+
+```python
+class FacultyFirstPriorityStrategy(PriorityStrategy):
+    def sort_pending(self, bookings: list[Booking], users_by_id: dict[int, User]) -> list[Booking]:
+        def sort_key(booking: Booking) -> tuple[int, int]:
+            user = users_by_id.get(booking.user_id)
+            rank = 0 if user and user.role in (UserRole.FACULTY, UserRole.ADMIN) else 1
+            return (rank, booking.id or 0)
+        return sorted(bookings, key=sort_key)
+```
+
+*(Observer Extensibility Note: `EmailNotificationObserver` in `backend/app/application/email_observer.py` is attached to `BookingEventSubject` alongside `DatabaseNotificationObserver` to simulate outbound email alerts without modifying `BookingFacade`.)*
+
 ---
 
 ## 5. Working Prototype & Testing Summary
 
 - **Run Command:** `cd backend && .\.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --reload` → open `http://127.0.0.1:8000`.
-- **Interactive Views:** Role switcher with active-tab highlight & success/error flash banners (`base.html`), 3-type resource cards + pre-filled booking form (`resources.html`), student bookings + cancel controls (`my_bookings.html`), Admin approval queue with `409` conflict banners and an **Approved Schedule** table underneath (`admin_queue.html`), and chronological Observer notifications (`notifications.html`).
-- **Automated Test Suite (`pytest`):** **38/38 tests passing** across `test_domain_models.py`, `test_database.py`, `test_repositories.py`, `test_resource_factory.py`, `test_booking_state.py`, `test_observer.py`, `test_booking_facade.py`, and `test_api_integration.py` (using dynamic `date.today() + timedelta(...)` dates, `follow_redirects=False`, and isolated `tmp_path` databases that never touch `urms.db`).
+- **Interactive Views:** PBKDF2 password sign-in with HMAC-signed session cookies (`login.html`) + quick role switcher (`base.html`), 3-type resource cards + Admin Add/Edit Resource forms + pre-filled booking form (`resources.html`), student bookings + cancel controls (`my_bookings.html`), priority-sorted Admin approval queue (`FACULTY PRIORITY` badge, `409` conflict banners, and **Approved Schedule** table in `admin_queue.html`), and chronological Observer notifications (`notifications.html`).
+- **Automated Test Suite (`pytest`):** **42/42 tests passing** across 9 test modules (including `test_section3_features.py` for PBKDF2/HMAC auth, `PriorityStrategy`, Admin resource CRUD, and `EmailNotificationObserver`) using dynamic `date.today() + timedelta(...)` dates, `follow_redirects=False`, and isolated `tmp_path` databases that never touch `urms.db`.
 - **Layering Verification (`Select-String` from `backend/app/`):** `presentation=0`, `application=0`, `infrastructure=0`, `domain=0` forbidden-import matches.
 - **Live Demo Rehearsal (`docs/DEMO_SCRIPT.md`):** Verified all 5 walkthrough steps end-to-end against live Uvicorn.
 

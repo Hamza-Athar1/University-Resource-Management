@@ -9,6 +9,10 @@ class ValidationError(DomainError):
     """Input violates a rule such as campus hours (08:00-18:00) or past dates (HTTP 400)."""
 
 
+class AuthenticationError(DomainError):
+    """Email or password is invalid (HTTP 401)."""
+
+
 class UnauthorizedActionError(DomainError):
     """Actor lacks permission for the requested action (HTTP 403)."""
 

@@ -11,10 +11,12 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.application.booking_facade import BookingFacade
+from app.application.email_observer import EmailNotificationObserver
 from app.application.notification_observer import DatabaseNotificationObserver
 from app.domain.enums import ResourceType
 from app.domain.exceptions import DomainError
 from app.domain.observer import BookingEventSubject
+from app.domain.priority_strategy import FacultyFirstPriorityStrategy
 from app.domain.resource_factory import ResourceFactoryRegistry
 from app.infrastructure.booking_repository import BookingRepository
 from app.infrastructure.database import DatabaseConnection
@@ -54,12 +56,22 @@ def create_app(db_path: str = "urms.db") -> FastAPI:
 
     subject = BookingEventSubject()
     subject.attach(DatabaseNotificationObserver(notification_repo))
+    email_observer = EmailNotificationObserver(user_repo)
+    subject.attach(email_observer)
 
-    facade = BookingFacade(user_repo, resource_repo, booking_repo, notification_repo, subject)
+    facade = BookingFacade(
+        user_repo,
+        resource_repo,
+        booking_repo,
+        notification_repo,
+        subject,
+        priority_strategy=FacultyFirstPriorityStrategy(),
+    )
 
     app = FastAPI(title="University Resource Booking System (URBS)")
     app.state.db = db
     app.state.facade = facade
+    app.state.email_observer = email_observer
 
     # Global DomainError handler applies ONLY to non-HTML/JSON paths; HTML routes catch locally.
     @app.exception_handler(DomainError)

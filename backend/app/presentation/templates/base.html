@@ -25,6 +25,7 @@
           <li><a href="/admin" {% if request.url.path.startswith("/admin") %}class="active"{% endif %}>Admin Queue</a></li>
           {% endif %}
           <li><a href="/notifications" {% if request.url.path.startswith("/notifications") %}class="active"{% endif %}>Notifications</a></li>
+          <li><a href="/login" {% if request.url.path.startswith("/login") %}class="active"{% endif %}>Sign In</a></li>
         </ul>
       </nav>
 

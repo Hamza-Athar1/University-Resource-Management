@@ -4,9 +4,10 @@ from enum import Enum
 
 
 class UserRole(str, Enum):
-    """Roles supported in the solo MVP (simulated via demo login)."""
+    """Roles supported in URBS."""
 
     STUDENT = "STUDENT"
+    FACULTY = "FACULTY"
     ADMIN = "ADMIN"
 
 

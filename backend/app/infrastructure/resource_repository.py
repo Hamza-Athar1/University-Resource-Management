@@ -33,6 +33,25 @@ class ResourceRepository:
         resource.id = cursor.lastrowid
         return resource
 
+    def update(self, resource: Resource) -> Resource:
+        conn = self._db.connect()
+        conn.execute(
+            """
+            UPDATE resources
+            SET name = ?, location = ?, capacity = ?, metadata = ?
+            WHERE id = ?
+            """,
+            (
+                resource.name,
+                resource.location,
+                resource.capacity,
+                resource.metadata,
+                resource.id,
+            ),
+        )
+        conn.commit()
+        return resource
+
     def get_by_id(self, resource_id: int) -> Resource | None:
         row = (
             self._db.connect()

@@ -16,7 +16,21 @@ class UserRepository:
     def get_by_id(self, user_id: int) -> User | None:
         row = (
             self._db.connect()
-            .execute("SELECT id, name, email, role FROM users WHERE id = ?", (user_id,))
+            .execute(
+                "SELECT id, name, email, role, password_hash FROM users WHERE id = ?",
+                (user_id,),
+            )
+            .fetchone()
+        )
+        return self._row_to_user(row) if row else None
+
+    def get_by_email(self, email: str) -> User | None:
+        row = (
+            self._db.connect()
+            .execute(
+                "SELECT id, name, email, role, password_hash FROM users WHERE lower(email) = lower(?)",
+                (email.strip(),),
+            )
             .fetchone()
         )
         return self._row_to_user(row) if row else None
@@ -24,7 +38,7 @@ class UserRepository:
     def list_all(self) -> list[User]:
         rows = (
             self._db.connect()
-            .execute("SELECT id, name, email, role FROM users ORDER BY id")
+            .execute("SELECT id, name, email, role, password_hash FROM users ORDER BY id")
             .fetchall()
         )
         return [self._row_to_user(row) for row in rows]
@@ -36,4 +50,5 @@ class UserRepository:
             name=row["name"],
             email=row["email"],
             role=UserRole(row["role"]),
+            password_hash=row["password_hash"],
         )

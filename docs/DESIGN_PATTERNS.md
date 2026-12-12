@@ -253,3 +253,30 @@ class BookingFacade:
         )
         return booking
 ```
+
+---
+
+## 5. Strategy *(Behavioral)*
+
+- **Name & Category:** Strategy — **Behavioral** design pattern.
+- **Problem It Solves:** Different university departments or exam periods may prioritize pending booking requests differently—for example, ranking **Faculty** requests ahead of **Student** requests during normal weeks, or strictly **First-Come-First-Served (FCFS)** during open study weeks. Hardcoding sorting rules inside `BookingFacade` makes switching policies brittle.
+- **Why It Suits This Project:** `PriorityStrategy` encapsulates queue ordering behind a single `sort_pending(bookings, users_by_id)` method injected into `BookingFacade`, allowing `FacultyFirstPriorityStrategy` and `FirstComeFirstServedStrategy` to be swapped cleanly without editing `BookingFacade`.
+- **Where & How It Is Implemented:**
+  - `backend/app/domain/priority_strategy.py` — `PriorityStrategy` ABC, `FacultyFirstPriorityStrategy`, and `FirstComeFirstServedStrategy`.
+  - `backend/app/application/booking_facade.py` — `BookingFacade.list_pending_bookings()` delegates ordering to `self._priority_strategy.sort_pending(...)`.
+- **Implementation Code (`backend/app/domain/priority_strategy.py`):**
+
+```python
+class PriorityStrategy(ABC):
+    @abstractmethod
+    def sort_pending(self, bookings: list[Booking], users_by_id: dict[int, User]) -> list[Booking]:
+        """Return bookings ordered according to this strategy."""
+
+class FacultyFirstPriorityStrategy(PriorityStrategy):
+    def sort_pending(self, bookings: list[Booking], users_by_id: dict[int, User]) -> list[Booking]:
+        def sort_key(booking: Booking) -> tuple[int, int]:
+            user = users_by_id.get(booking.user_id)
+            rank = 0 if user and user.role in (UserRole.FACULTY, UserRole.ADMIN) else 1
+            return (rank, booking.id or 0)
+        return sorted(bookings, key=sort_key)
+```

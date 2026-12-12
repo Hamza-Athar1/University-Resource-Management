@@ -8,15 +8,19 @@ methods, authorization checks, and Observer notifications.
 
 from datetime import date, time
 
+from app.domain.auth import verify_password
 from app.domain.booking import Booking
 from app.domain.enums import BookingStatus, ResourceType, UserRole
 from app.domain.exceptions import (
+    AuthenticationError,
     BookingConflictError,
     NotFoundError,
     UnauthorizedActionError,
 )
 from app.domain.observer import BookingEvent, BookingEventSubject, Notification
+from app.domain.priority_strategy import FacultyFirstPriorityStrategy, PriorityStrategy
 from app.domain.resource import Resource
+from app.domain.resource_factory import ResourceFactoryRegistry
 from app.domain.user import User
 from app.infrastructure.booking_repository import BookingRepository
 from app.infrastructure.notification_repository import NotificationRepository
@@ -34,12 +38,21 @@ class BookingFacade:
         booking_repo: BookingRepository,
         notification_repo: NotificationRepository,
         subject: BookingEventSubject,
+        priority_strategy: PriorityStrategy | None = None,
     ) -> None:
         self._users = user_repo
         self._resources = resource_repo
         self._bookings = booking_repo
         self._notifications = notification_repo
         self._subject = subject
+        self._priority_strategy = priority_strategy or FacultyFirstPriorityStrategy()
+
+    def authenticate(self, email: str, password: str) -> User:
+        """Verify email and PBKDF2 password hash or raise AuthenticationError (401)."""
+        user = self._users.get_by_email(email)
+        if user is None or not verify_password(password, user.password_hash):
+            raise AuthenticationError("Invalid email or password.")
+        return user
 
     def get_user(self, user_id: int) -> User:
         user = self._users.get_by_id(user_id)
@@ -52,6 +65,39 @@ class BookingFacade:
 
     def list_resources(self, resource_type: ResourceType | None = None) -> list[Resource]:
         return self._resources.list_all(resource_type)
+
+    def create_resource(
+        self,
+        admin_user_id: int,
+        resource_type: ResourceType,
+        name: str,
+        location: str,
+        capacity: int,
+        metadata: str,
+    ) -> Resource:
+        """Admin-only creation delegating validation & instantiation to ResourceFactoryRegistry."""
+        self._require_admin(admin_user_id)
+        creator = ResourceFactoryRegistry.get_creator(resource_type)
+        resource = creator.create_resource(None, name, location, capacity, metadata)
+        return self._resources.create(resource)
+
+    def update_resource(
+        self,
+        admin_user_id: int,
+        resource_id: int,
+        name: str,
+        location: str,
+        capacity: int,
+        metadata: str,
+    ) -> Resource:
+        """Admin-only update re-validating fields through ResourceFactoryRegistry."""
+        self._require_admin(admin_user_id)
+        existing = self._resources.get_by_id(resource_id)
+        if existing is None:
+            raise NotFoundError(f"Resource #{resource_id} not found.")
+        creator = ResourceFactoryRegistry.get_creator(existing.resource_type)
+        updated = creator.create_resource(resource_id, name, location, capacity, metadata)
+        return self._resources.update(updated)
 
     def create_booking(
         self,
@@ -95,7 +141,9 @@ class BookingFacade:
 
     def list_pending_bookings(self, admin_user_id: int) -> list[Booking]:
         self._require_admin(admin_user_id)
-        return self._bookings.list_all(status=BookingStatus.PENDING)
+        pending = self._bookings.list_all(status=BookingStatus.PENDING)
+        users_by_id = {u.id: u for u in self._users.list_all() if u.id is not None}
+        return self._priority_strategy.sort_pending(pending, users_by_id)
 
     def list_approved_bookings(self, admin_user_id: int) -> list[Booking]:
         self._require_admin(admin_user_id)

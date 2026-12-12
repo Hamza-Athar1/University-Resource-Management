@@ -1,4 +1,4 @@
-"""Shared presentation helpers for simulated user identity, templates, and HTTP error codes."""
+"""Shared presentation helpers for signed sessions, simulated headers, templates, and HTTP error codes."""
 
 from pathlib import Path
 
@@ -6,7 +6,9 @@ from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
 from app.application.booking_facade import BookingFacade
+from app.domain.auth import verify_signed_token
 from app.domain.exceptions import (
+    AuthenticationError,
     BookingConflictError,
     DomainError,
     InvalidStateTransitionError,
@@ -17,6 +19,7 @@ from app.domain.exceptions import (
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+SESSION_SECRET = "urbs-bahria-fall2026-session-secret"
 
 
 def get_facade(request: Request) -> BookingFacade:
@@ -25,18 +28,35 @@ def get_facade(request: Request) -> BookingFacade:
 
 
 def get_current_user_id(request: Request) -> int:
-    """Read simulated user identity from X-User-Id header (tests) or user_id cookie (browser)."""
-    raw = request.headers.get("X-User-Id") or request.cookies.get("user_id") or "1"
-    try:
-        return int(raw)
-    except ValueError:
-        return 1
+    """Resolve active user from X-User-Id header (tests), signed session_token cookie, or user_id cookie."""
+    header_uid = request.headers.get("X-User-Id")
+    if header_uid:
+        try:
+            return int(header_uid)
+        except ValueError:
+            return 1
+
+    signed = request.cookies.get("session_token")
+    if signed:
+        verified = verify_signed_token(signed, SESSION_SECRET)
+        if verified is not None:
+            return verified
+
+    raw_cookie = request.cookies.get("user_id")
+    if raw_cookie:
+        try:
+            return int(raw_cookie)
+        except ValueError:
+            return 1
+    return 1
 
 
 def domain_error_status(exc: DomainError) -> int:
     """Map DomainError subclasses deterministically to HTTP status codes."""
     if isinstance(exc, ValidationError):
         return 400
+    if isinstance(exc, AuthenticationError):
+        return 401
     if isinstance(exc, UnauthorizedActionError):
         return 403
     if isinstance(exc, NotFoundError):
