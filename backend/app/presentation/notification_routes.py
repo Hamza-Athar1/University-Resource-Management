@@ -8,7 +8,7 @@ router = APIRouter()
 
 
 @router.get("/notifications")
-def list_notifications(request: Request):
+def list_notifications(request: Request, msg: str | None = None):
     facade = get_facade(request)
     current_user = facade.get_user(get_current_user_id(request))
     return templates.TemplateResponse(
@@ -18,6 +18,7 @@ def list_notifications(request: Request):
             "current_user": current_user,
             "users": facade.list_users(),
             "notifications": facade.list_notifications(current_user.id),
+            "msg": msg,
             "error": None,
         },
     )

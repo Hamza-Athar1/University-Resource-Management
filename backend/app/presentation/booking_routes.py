@@ -1,6 +1,7 @@
 """Booking request, cancellation, and Admin approval routes (Presentation layer)."""
 
-from datetime import date, time
+from datetime import date, time, timedelta
+from urllib.parse import quote_plus
 
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import RedirectResponse
@@ -16,8 +17,28 @@ from app.presentation.dependencies import (
 router = APIRouter()
 
 
+def _admin_context(facade, current_user, msg: str | None = None, error: str | None = None) -> dict:
+    pending = []
+    approved = []
+    try:
+        pending = facade.list_pending_bookings(current_user.id)
+        approved = facade.list_approved_bookings(current_user.id)
+    except DomainError:
+        pass
+    return {
+        "current_user": current_user,
+        "users": facade.list_users(),
+        "bookings": pending,
+        "approved_bookings": approved,
+        "resources_by_id": {r.id: r for r in facade.list_resources()},
+        "users_by_id": {u.id: u for u in facade.list_users()},
+        "msg": msg,
+        "error": error,
+    }
+
+
 @router.get("/bookings")
-def my_bookings(request: Request):
+def my_bookings(request: Request, msg: str | None = None):
     facade = get_facade(request)
     current_user = facade.get_user(get_current_user_id(request))
     return templates.TemplateResponse(
@@ -28,6 +49,7 @@ def my_bookings(request: Request):
             "users": facade.list_users(),
             "bookings": facade.list_user_bookings(current_user.id),
             "resources_by_id": {r.id: r for r in facade.list_resources()},
+            "msg": msg,
             "error": None,
         },
     )
@@ -52,7 +74,7 @@ def create_booking(
         except ValueError as exc:
             raise ValidationError("Invalid date or time format.") from exc
 
-        facade.create_booking(
+        created = facade.create_booking(
             user_id=current_user.id,
             resource_id=resource_id,
             booking_date=parsed_date,
@@ -60,7 +82,8 @@ def create_booking(
             end_time=parsed_end,
             purpose=purpose,
         )
-        return RedirectResponse(url="/bookings", status_code=303)
+        flash = quote_plus(f"Booking #{created.id} submitted (Pending Admin approval).")
+        return RedirectResponse(url=f"/bookings?msg={flash}", status_code=303)
     except DomainError as exc:
         return templates.TemplateResponse(
             request=request,
@@ -70,6 +93,8 @@ def create_booking(
                 "users": facade.list_users(),
                 "resources": facade.list_resources(),
                 "selected_type": "",
+                "default_date": (date.today() + timedelta(days=1)).isoformat(),
+                "msg": None,
                 "error": str(exc),
             },
             status_code=domain_error_status(exc),
@@ -82,7 +107,8 @@ def cancel_booking(request: Request, booking_id: int):
     current_user = facade.get_user(get_current_user_id(request))
     try:
         facade.cancel_booking(booking_id, current_user.id)
-        return RedirectResponse(url="/bookings", status_code=303)
+        flash = quote_plus(f"Booking #{booking_id} cancelled and time slot freed.")
+        return RedirectResponse(url=f"/bookings?msg={flash}", status_code=303)
     except DomainError as exc:
         return templates.TemplateResponse(
             request=request,
@@ -92,6 +118,7 @@ def cancel_booking(request: Request, booking_id: int):
                 "users": facade.list_users(),
                 "bookings": facade.list_user_bookings(current_user.id),
                 "resources_by_id": {r.id: r for r in facade.list_resources()},
+                "msg": None,
                 "error": str(exc),
             },
             status_code=domain_error_status(exc),
@@ -99,35 +126,21 @@ def cancel_booking(request: Request, booking_id: int):
 
 
 @router.get("/admin")
-def admin_queue(request: Request):
+def admin_queue(request: Request, msg: str | None = None):
     facade = get_facade(request)
     current_user = facade.get_user(get_current_user_id(request))
     try:
-        pending = facade.list_pending_bookings(current_user.id)
+        facade.list_pending_bookings(current_user.id)
         return templates.TemplateResponse(
             request=request,
             name="admin_queue.html",
-            context={
-                "current_user": current_user,
-                "users": facade.list_users(),
-                "bookings": pending,
-                "resources_by_id": {r.id: r for r in facade.list_resources()},
-                "users_by_id": {u.id: u for u in facade.list_users()},
-                "error": None,
-            },
+            context=_admin_context(facade, current_user, msg=msg),
         )
     except DomainError as exc:
         return templates.TemplateResponse(
             request=request,
             name="admin_queue.html",
-            context={
-                "current_user": current_user,
-                "users": facade.list_users(),
-                "bookings": [],
-                "resources_by_id": {},
-                "users_by_id": {},
-                "error": str(exc),
-            },
+            context=_admin_context(facade, current_user, error=str(exc)),
             status_code=domain_error_status(exc),
         )
 
@@ -138,24 +151,13 @@ def approve_booking(request: Request, booking_id: int):
     current_user = facade.get_user(get_current_user_id(request))
     try:
         facade.approve_booking(booking_id, current_user.id)
-        return RedirectResponse(url="/admin", status_code=303)
+        flash = quote_plus(f"Booking #{booking_id} approved and owner notified.")
+        return RedirectResponse(url=f"/admin?msg={flash}", status_code=303)
     except DomainError as exc:
-        pending = []
-        try:
-            pending = facade.list_pending_bookings(current_user.id)
-        except DomainError:
-            pass
         return templates.TemplateResponse(
             request=request,
             name="admin_queue.html",
-            context={
-                "current_user": current_user,
-                "users": facade.list_users(),
-                "bookings": pending,
-                "resources_by_id": {r.id: r for r in facade.list_resources()},
-                "users_by_id": {u.id: u for u in facade.list_users()},
-                "error": str(exc),
-            },
+            context=_admin_context(facade, current_user, error=str(exc)),
             status_code=domain_error_status(exc),
         )
 
@@ -166,23 +168,12 @@ def reject_booking(request: Request, booking_id: int, reason: str | None = Form(
     current_user = facade.get_user(get_current_user_id(request))
     try:
         facade.reject_booking(booking_id, current_user.id, reason)
-        return RedirectResponse(url="/admin", status_code=303)
+        flash = quote_plus(f"Booking #{booking_id} rejected and owner notified.")
+        return RedirectResponse(url=f"/admin?msg={flash}", status_code=303)
     except DomainError as exc:
-        pending = []
-        try:
-            pending = facade.list_pending_bookings(current_user.id)
-        except DomainError:
-            pass
         return templates.TemplateResponse(
             request=request,
             name="admin_queue.html",
-            context={
-                "current_user": current_user,
-                "users": facade.list_users(),
-                "bookings": pending,
-                "resources_by_id": {r.id: r for r in facade.list_resources()},
-                "users_by_id": {u.id: u for u in facade.list_users()},
-                "error": str(exc),
-            },
+            context=_admin_context(facade, current_user, error=str(exc)),
             status_code=domain_error_status(exc),
         )

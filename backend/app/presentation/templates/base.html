@@ -19,12 +19,12 @@
 
       <nav>
         <ul class="nav-links">
-          <li><a href="/">Resources</a></li>
-          <li><a href="/bookings">My Bookings</a></li>
+          <li><a href="/" {% if request.url.path == "/" %}class="active"{% endif %}>Resources</a></li>
+          <li><a href="/bookings" {% if request.url.path.startswith("/bookings") %}class="active"{% endif %}>My Bookings</a></li>
           {% if current_user.role.value == "ADMIN" %}
-          <li><a href="/admin">Admin Queue</a></li>
+          <li><a href="/admin" {% if request.url.path.startswith("/admin") %}class="active"{% endif %}>Admin Queue</a></li>
           {% endif %}
-          <li><a href="/notifications">Notifications</a></li>
+          <li><a href="/notifications" {% if request.url.path.startswith("/notifications") %}class="active"{% endif %}>Notifications</a></li>
         </ul>
       </nav>
 
@@ -43,6 +43,9 @@
   </header>
 
   <main class="container">
+    {% if msg %}
+    <div class="alert-success" role="status"><strong>Success:</strong> {{ msg }}</div>
+    {% endif %}
     {% if error %}
     <div class="alert-error" role="alert"><strong>Error:</strong> {{ error }}</div>
     {% endif %}

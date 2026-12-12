@@ -56,4 +56,49 @@
     </div>
     {% endif %}
   </div>
+
+  <div class="page-header" style="margin-top: 2rem;">
+    <div>
+      <h2 style="margin:0; font-size:1.25rem; color: var(--navy);">Approved Schedule</h2>
+      <p>Active approved reservations that block overlapping approvals.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    {% if approved_bookings %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Owner</th>
+            <th>Resource</th>
+            <th>Date &amp; Time</th>
+            <th>Purpose</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in approved_bookings %}
+          <tr>
+            <td><strong>#{{ b.id }}</strong></td>
+            <td>{{ users_by_id[b.user_id].name if b.user_id in users_by_id else b.user_id }}</td>
+            <td>{{ resources_by_id[b.resource_id].name if b.resource_id in resources_by_id else b.resource_id }}</td>
+            <td>
+              <div>{{ b.booking_date.isoformat() }}</div>
+              <small style="color: var(--muted);">{{ b.start_time.strftime("%H:%M") }}–{{ b.end_time.strftime("%H:%M") }}</small>
+            </td>
+            <td>{{ b.purpose }}</td>
+            <td><span class="badge badge-APPROVED">APPROVED</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>No approved bookings yet.</p>
+    </div>
+    {% endif %}
+  </div>
 {% endblock %}

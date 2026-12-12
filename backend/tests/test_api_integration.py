@@ -298,3 +298,42 @@ def test_admin_queue_and_notifications_templates_render_controls_and_plain_list(
     assert "Notifications" in notif_page.text
     assert "Booking #1 was approved" in notif_page.text
     assert "mark as read" not in notif_page.text.lower()
+
+
+def test_section2_upgrades_approved_schedule_default_date_and_flash_msg(
+    tmp_path: Path,
+) -> None:
+    client = _make_client(tmp_path)
+    tomorrow = (date.today() + timedelta(days=1)).isoformat()
+
+    # 1. Resources page pre-fills tomorrow's date and highlights active nav link.
+    res_page = client.get("/", headers={"X-User-Id": "1"}, follow_redirects=False)
+    assert f'value="{tomorrow}"' in res_page.text
+    assert 'href="/" class="active"' in res_page.text
+
+    # 2. Successful booking redirect includes ?msg=... and renders green success banner.
+    create_resp = client.post(
+        "/bookings",
+        headers={"X-User-Id": "1"},
+        data={
+            "resource_id": "2",
+            "booking_date": tomorrow,
+            "start_time": "10:00",
+            "end_time": "12:00",
+            "purpose": "Approved Schedule Demo",
+        },
+        follow_redirects=False,
+    )
+    assert create_resp.status_code == 303
+    assert "msg=" in create_resp.headers["location"]
+
+    my_page = client.get(create_resp.headers["location"], headers={"X-User-Id": "1"})
+    assert "alert-success" in my_page.text
+
+    # 3. After Admin approves #1, /admin shows it in the Approved Schedule table below Pending.
+    client.post("/bookings/1/approve", headers={"X-User-Id": "3"}, follow_redirects=False)
+    admin_page = client.get("/admin", headers={"X-User-Id": "3"}, follow_redirects=False)
+    assert admin_page.status_code == 200
+    assert "Approved Schedule" in admin_page.text
+    assert "Approved Schedule Demo" in admin_page.text
+    assert "badge-APPROVED" in admin_page.text

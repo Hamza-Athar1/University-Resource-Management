@@ -97,6 +97,10 @@ class BookingFacade:
         self._require_admin(admin_user_id)
         return self._bookings.list_all(status=BookingStatus.PENDING)
 
+    def list_approved_bookings(self, admin_user_id: int) -> list[Booking]:
+        self._require_admin(admin_user_id)
+        return self._bookings.list_all(status=BookingStatus.APPROVED)
+
     def approve_booking(self, booking_id: int, admin_user_id: int) -> Booking:
         admin = self._require_admin(admin_user_id)
         booking = self._get_booking_or_raise(booking_id)

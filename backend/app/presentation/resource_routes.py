@@ -1,5 +1,7 @@
 """Resource catalog and filtering routes (Presentation layer)."""
 
+from datetime import date, timedelta
+
 from fastapi import APIRouter, Request
 
 from app.domain.enums import ResourceType
@@ -9,7 +11,11 @@ router = APIRouter()
 
 
 @router.get("/")
-def list_resources(request: Request, resource_type: str | None = None):
+def list_resources(
+    request: Request,
+    resource_type: str | None = None,
+    msg: str | None = None,
+):
     facade = get_facade(request)
     current_user = facade.get_user(get_current_user_id(request))
     selected_enum = ResourceType(resource_type) if resource_type else None
@@ -22,6 +28,8 @@ def list_resources(request: Request, resource_type: str | None = None):
             "users": facade.list_users(),
             "resources": resources,
             "selected_type": resource_type or "",
+            "default_date": (date.today() + timedelta(days=1)).isoformat(),
+            "msg": msg,
             "error": None,
         },
     )

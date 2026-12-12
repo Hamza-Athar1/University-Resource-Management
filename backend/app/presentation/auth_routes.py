@@ -1,5 +1,7 @@
 """Simulated demo role switching routes (Presentation layer; real auth is out of scope)."""
 
+from datetime import date, timedelta
+
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import RedirectResponse
 
@@ -23,6 +25,8 @@ def switch_demo_user(request: Request, user_id: int = Form(...)):
                 "users": facade.list_users(),
                 "resources": facade.list_resources(),
                 "selected_type": "",
+                "default_date": (date.today() + timedelta(days=1)).isoformat(),
+                "msg": None,
                 "error": str(exc),
             },
             status_code=domain_error_status(exc),

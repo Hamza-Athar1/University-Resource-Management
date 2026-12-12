@@ -221,10 +221,18 @@ class BookingFacade:
 ## 5. Working Prototype & Testing Summary
 
 - **Run Command:** `cd backend && .\.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --reload` → open `http://127.0.0.1:8000`.
-- **Interactive Views:** Role switcher (`base.html`), 3-type resource catalog + booking form (`resources.html`), student bookings + cancel controls (`my_bookings.html`), Admin approval queue with `409` conflict banners (`admin_queue.html`), and chronological Observer notifications (`notifications.html`).
-- **Automated Test Suite (`pytest`):** **37/37 tests passing** across `test_domain_models.py`, `test_database.py`, `test_repositories.py`, `test_resource_factory.py`, `test_booking_state.py`, `test_observer.py`, `test_booking_facade.py`, and `test_api_integration.py` (using dynamic `date.today() + timedelta(...)` dates, `follow_redirects=False`, and isolated `tmp_path` databases that never touch `urms.db`).
+- **Interactive Views:** Role switcher with active-tab highlight & success/error flash banners (`base.html`), 3-type resource cards + pre-filled booking form (`resources.html`), student bookings + cancel controls (`my_bookings.html`), Admin approval queue with `409` conflict banners and an **Approved Schedule** table underneath (`admin_queue.html`), and chronological Observer notifications (`notifications.html`).
+- **Automated Test Suite (`pytest`):** **38/38 tests passing** across `test_domain_models.py`, `test_database.py`, `test_repositories.py`, `test_resource_factory.py`, `test_booking_state.py`, `test_observer.py`, `test_booking_facade.py`, and `test_api_integration.py` (using dynamic `date.today() + timedelta(...)` dates, `follow_redirects=False`, and isolated `tmp_path` databases that never touch `urms.db`).
 - **Layering Verification (`Select-String` from `backend/app/`):** `presentation=0`, `application=0`, `infrastructure=0`, `domain=0` forbidden-import matches.
 - **Live Demo Rehearsal (`docs/DEMO_SCRIPT.md`):** Verified all 5 walkthrough steps end-to-end against live Uvicorn.
+
+### 5.1 Prototype Screenshots
+
+![Resources Dashboard and Booking Form](screenshots/ui_resources.png)
+
+![Admin Approval Queue with HTTP 409 Conflict Banner and Approved Schedule](screenshots/ui_admin_conflict.png)
+
+![Observer Notifications Feed](screenshots/ui_notifications.png)
 
 ---
 
