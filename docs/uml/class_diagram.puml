@@ -1,5 +1,5 @@
 @startuml class_diagram
-title University Resource Booking System - Class Diagram (Solo MVP)
+title University Resource Booking System - Class Diagram
 
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -8,6 +8,7 @@ skinparam packageStyle rectangle
 package "domain (shared stdlib-only)" {
   enum UserRole {
     STUDENT
+    FACULTY
     ADMIN
   }
 
@@ -29,6 +30,7 @@ package "domain (shared stdlib-only)" {
     +name: str
     +email: str
     +role: UserRole
+    +password_hash: str
   }
 
   class Resource {
@@ -106,6 +108,16 @@ package "domain (shared stdlib-only)" {
   BookingState <|-- CancelledState
   Booking "1" *-- "1" BookingState : state
 
+  abstract class PriorityStrategy <<Strategy>> {
+    +{abstract} sort_pending(bookings, users_by_id): list[Booking]
+  }
+
+  class FacultyFirstPriorityStrategy
+  class FirstComeFirstServedStrategy
+
+  PriorityStrategy <|-- FacultyFirstPriorityStrategy
+  PriorityStrategy <|-- FirstComeFirstServedStrategy
+
   class Notification {
     +id: int | None
     +user_id: int
@@ -148,12 +160,17 @@ package "application" {
     -_bookings: BookingRepository
     -_notifications: NotificationRepository
     -_subject: BookingEventSubject
+    -_priority_strategy: PriorityStrategy
+    +authenticate(email, password): User
     +get_user(user_id: int): User
     +list_users(): list[User]
     +list_resources(resource_type): list[Resource]
+    +create_resource(admin_user_id, resource_type, name, location, capacity, metadata): Resource
+    +update_resource(admin_user_id, resource_id, name, location, capacity, metadata): Resource
     +create_booking(user_id, resource_id, booking_date, start_time, end_time, purpose): Booking
     +list_user_bookings(user_id: int): list[Booking]
     +list_pending_bookings(admin_user_id: int): list[Booking]
+    +list_approved_bookings(admin_user_id: int): list[Booking]
     +approve_booking(booking_id: int, admin_user_id: int): Booking
     +reject_booking(booking_id: int, admin_user_id: int, reason): Booking
     +cancel_booking(booking_id: int, actor_user_id: int): Booking
@@ -165,8 +182,17 @@ package "application" {
     +update(event: BookingEvent): None
   }
 
+  class EmailNotificationObserver <<Observer>> {
+    -_users: UserRepository
+    +sent_emails: list[dict]
+    +update(event: BookingEvent): None
+  }
+
   BookingObserver <|.. DatabaseNotificationObserver
+  BookingObserver <|.. EmailNotificationObserver
   BookingFacade --> BookingEventSubject : notifies
+  BookingFacade --> PriorityStrategy : sorts pending queue
+  BookingFacade ..> ResourceFactoryRegistry : Admin create/edit
 }
 
 package "infrastructure" {
@@ -180,11 +206,13 @@ package "infrastructure" {
 
   class UserRepository {
     +get_by_id(user_id: int): User | None
+    +get_by_email(email: str): User | None
     +list_all(): list[User]
   }
 
   class ResourceRepository {
     +create(resource: Resource): Resource
+    +update(resource: Resource): Resource
     +get_by_id(resource_id: int): Resource | None
     +list_all(resource_type): list[Resource]
   }
@@ -219,11 +247,13 @@ CompositionRoot ..> ResourceFactoryRegistry : seeds demo resources
 CompositionRoot ..> ResourceRepository : persists seeded resources
 CompositionRoot ..> BookingFacade : wires
 CompositionRoot ..> DatabaseNotificationObserver : attaches
+CompositionRoot ..> EmailNotificationObserver : attaches
 
 BookingFacade --> UserRepository
 BookingFacade --> ResourceRepository
 BookingFacade --> BookingRepository
 BookingFacade --> NotificationRepository
 DatabaseNotificationObserver --> NotificationRepository
+EmailNotificationObserver --> UserRepository
 
 @enduml

@@ -1,5 +1,5 @@
 @startuml architecture
-title University Resource Booking System - Layered Architecture (Solo MVP)
+title University Resource Booking System - Layered Architecture
 
 skinparam componentStyle rectangle
 skinparam shadowing false
@@ -15,12 +15,13 @@ package "Backend (Python / FastAPI - Layered Architecture)" {
 
   package "1. Presentation Layer\n(backend/app/presentation/)" as Presentation {
     [FastAPI Routers\nauth_routes, resource_routes,\nbooking_routes, notification_routes] as Routers
-    [Jinja2 Templates\n(presentation/templates/)] as Templates
+    [Jinja2 Templates & Static CSS\n(presentation/templates/ & static/)] as Templates
   }
 
   package "2. Application Layer\n(backend/app/application/)" as Application {
     [BookingFacade\n(Facade Pattern)\nbooking_facade.py] as Facade
-    [DatabaseNotificationObserver\n(Observer Concrete Subscriber)\nnotification_observer.py] as NotifObs
+    [DatabaseNotificationObserver\n(Observer Subscriber)\nnotification_observer.py] as NotifObs
+    [EmailNotificationObserver\n(Observer Subscriber)\nemail_observer.py] as EmailObs
   }
 
   package "3. Infrastructure Layer\n(backend/app/infrastructure/)" as Infrastructure {
@@ -29,9 +30,10 @@ package "Backend (Python / FastAPI - Layered Architecture)" {
   }
 
   package "Shared Domain Model\n(backend/app/domain/ — stdlib only)" as Domain {
-    [Entities & Rules\nUser, Resource, Booking,\nEnums, DomainExceptions] as Entities
+    [Entities, Auth & Rules\nUser, Resource, Booking, auth.py,\nEnums, DomainExceptions] as Entities
     [ResourceCreator\n(Factory Method Pattern)\nresource_factory.py] as Factory
     [BookingState\n(State Pattern)\nPending / Approved /\nRejected / Cancelled] as State
+    [PriorityStrategy\n(Strategy Pattern)\npriority_strategy.py] as Strategy
     [BookingEventSubject & BookingObserver\n(Observer Abstractions)\nobserver.py] as Observer
   }
 
@@ -44,23 +46,28 @@ package "Backend (Python / FastAPI - Layered Architecture)" {
 
 database "SQLite Database\n(urms.db)" as SQLite
 
-Browser --> Routers : HTTP Form POST / GET\n(Cookie / X-User-Id)
+Browser --> Routers : HTTP Form POST / GET\n(HMAC Session Cookie / X-User-Id)
 Routers ..> Templates : renders HTML views
 Routers --> Facade : calls use-case methods
 
 Main ..> Routers : mounts & injects Facade
-Main ..> Facade : constructs
+Main ..> Facade : constructs w/ Strategy
 Main ..> NotifObs : attaches to Subject
+Main ..> EmailObs : attaches to Subject
 Main ..> Repos : constructs
 Main ..> Factory : seeds demo resources via\nResourceFactoryRegistry
 
 Facade --> Repos : loads & saves aggregates
-Facade --> Entities : delegates rules
+Facade --> Entities : delegates rules & auth
+Facade --> Factory : Admin add/edit resources
 Facade --> State : triggers transitions
+Facade --> Strategy : orders pending queue
 Facade --> Observer : publishes BookingEvent
 
 NotifObs ..|> Observer : implements BookingObserver
-NotifObs --> Repos : persists Notification via\nNotificationRepository
+NotifObs --> Repos : persists Notification
+EmailObs ..|> Observer : implements BookingObserver
+EmailObs --> Repos : looks up owner email
 
 Routers ..> Entities : maps DomainError & Enums
 Repos --> Entities : maps SQL rows <-> Domain objects
